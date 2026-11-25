@@ -836,10 +836,12 @@ OaksLabSelectedPokeBallScript:
 	ld [wSpriteIndex], a
 	CheckEvent EVENT_GOT_STARTER
 	jp nz, OaksLabLastMonScript
+	CheckEventReuseA EVENT_OAK_ASKED_TO_CHOOSE_MON
+	jr z, .notAskedYet
 	test_pick_starter
 	call nz, OaksLabPickStarterBallScript
-	CheckEventReuseA EVENT_OAK_ASKED_TO_CHOOSE_MON
-	jr nz, OaksLabShowPokeBallPokemonScript
+	jr OaksLabShowPokeBallPokemonScript
+.notAskedYet
 	ld hl, OaksLabThoseArePokeBallsText
 	call PrintText
 	jp TextScriptEnd
