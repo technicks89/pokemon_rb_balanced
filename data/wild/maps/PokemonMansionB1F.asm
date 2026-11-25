@@ -1,28 +1,38 @@
 PokemonMansionB1FWildMons:
 	def_grass_wildmons 10 ; encounter rate
 IF DEF(_RED)
-	db 33, KOFFING
-	db 31, KOFFING
-	db 35, GROWLITHE
-	db 32, PONYTA
-	db 31, KOFFING
-	db 40, WEEZING
-	db 34, PONYTA
-	db 35, GRIMER
-	db 42, WEEZING
-	db 42, MUK
-ENDC
-IF DEF(_BLUE)
-	db 33, GRIMER
-	db 31, GRIMER
-	db 35, VULPIX
-	db 32, PONYTA
-	db 31, GRIMER
+	db 37, RATICATE
+	db 37, ELECTABUZZ
+	db 36, GRIMER
+	db 39, GRIMER
 	db 40, MUK
-	db 34, PONYTA
-	db 35, KOFFING
-	db 38, MAGMAR
-	db 42, WEEZING
+	db 40, RATICATE
+	db  7, DITTO
+	db 40, ELECTABUZZ
+	db 25, DITTO
+	db 30, DITTO
+ELIF DEF(_BLUE)
+	db 37, RATICATE
+	db 37, MAGMAR
+	db 36, GRIMER
+	db 39, GRIMER
+	db 40, MUK
+	db 40, RATICATE
+	db  7, DITTO
+	db 40, MAGMAR
+	db 25, DITTO
+	db 30, DITTO
+ELSE
+	db 37, RATICATE
+	db 37, MAGMAR
+	db 36, EKANS
+	db 39, EKANS
+	db 40, ARBOK
+	db 40, RATICATE
+	db  7, DITTO
+	db 40, MAGMAR
+	db 25, DITTO
+	db 30, DITTO
 ENDC
 	end_grass_wildmons
 

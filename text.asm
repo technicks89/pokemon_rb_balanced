@@ -276,3 +276,12 @@ INCLUDE "data/pokemon/dex_text.asm"
 SECTION "Move Names", ROMX
 
 INCLUDE "data/moves/names.asm"
+
+
+SECTION "Balanced Text 1", ROMX
+
+INCLUDE "text/move_deleter.asm"
+INCLUDE "text/move_relearner.asm"
+INCLUDE "data/text/item_descriptions.asm"
+INCLUDE "data/text/text_balanced.asm"
+INCLUDE "text/pick_starter.asm"

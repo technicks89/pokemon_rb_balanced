@@ -66,10 +66,6 @@ ReadTrainerHeaderInfo::
 	jr z, .readPointer
 	cp TRAINER_LOST_BATTLE_TEXT
 	jr nz, .done
-	ld a, [hli] ; TRAINER_LOST_BATTLE_TEXT pointer is overwritten afterwards (XXX why, bug?)
-	ld d, [hl]
-	ld e, a
-	jr .done
 .readPointer
 	ld a, [hli]
 	ld h, [hl]
@@ -87,6 +83,9 @@ TalkToTrainer::
 	call ReadTrainerHeaderInfo
 	ld a, TRAINER_EVENT_FLAG_POINTER
 	call ReadTrainerHeaderInfo
+	ld a, [wPartyCount]
+	and a
+	jr z, .noPokemonAfterBattleText ; can't battle without Pokemon
 	ld a, [wTrainerHeaderFlagBit]
 	ld c, a
 	ld b, FLAG_TEST
@@ -94,6 +93,7 @@ TalkToTrainer::
 	ld a, c
 	and a
 	jr z, .trainerNotYetFought
+.noPokemonAfterBattleText
 	ld a, TRAINER_AFTER_BATTLE_TEXT
 	call ReadTrainerHeaderInfo
 	jp PrintText
@@ -125,13 +125,14 @@ IF DEF(_DEBUG)
 	call DebugPressedOrHeldB
 	jr nz, .trainerNotEngaging
 ENDC
+	ld a, [wPartyCount]
+	and a
+	jp z, .trainerNotEngaging
 	call CheckForEngagingTrainers
 	ld a, [wSpriteIndex]
 	cp $ff
 	jr nz, .trainerEngaging
-IF DEF(_DEBUG)
 .trainerNotEngaging
-ENDC
 	xor a
 	ld [wSpriteIndex], a
 	ld [wTrainerHeaderFlagBit], a
@@ -344,7 +345,7 @@ PrintEndBattleText::
 	ldh [hLoadedROMBank], a
 	ld [rROMB], a
 	push hl
-	farcall SaveTrainerName
+	call SaveTrainerName
 	ld hl, TrainerEndBattleText
 	call PrintText
 	pop hl
@@ -353,6 +354,17 @@ PrintEndBattleText::
 	ld [rROMB], a
 	farcall SetEnemyTrainerToStayAndFaceAnyDirection
 	jp WaitForSoundToFinish
+
+SaveTrainerName::
+	ld hl, wTrainerName
+	ld de, wNameBuffer
+.CopyCharacter
+	ld a, [hli]
+	ld [de], a
+	inc de
+	cp '@'
+	jr nz, .CopyCharacter
+	ret
 
 GetSavedEndBattleTextPointer::
 	ld a, [wBattleResult]

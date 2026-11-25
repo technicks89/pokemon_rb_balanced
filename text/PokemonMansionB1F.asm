@@ -29,7 +29,7 @@ _PokemonMansionB1FScientistAfterBattleText::
 	done
 
 _PokemonMansionB1FDiaryText::
-	text "Diary; Sept. 1"
+	text "Diary: Sept. 1"
 	line "MEWTWO is far too"
 	cont "powerful."
 
@@ -37,3 +37,7 @@ _PokemonMansionB1FDiaryText::
 	line "curb its vicious"
 	cont "tendencies..."
 	done
+
+_MewBattleText::
+	text "Mew!@"
+	text_end

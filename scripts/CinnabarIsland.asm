@@ -5,6 +5,8 @@ CinnabarIsland_Script:
 	ResetEvent EVENT_MANSION_SWITCH_ON
 	ResetEvent EVENT_LAB_STILL_REVIVING_FOSSIL
 	ld hl, CinnabarIsland_ScriptPointers
+	ld a, $00
+	ld [wOpponentAfterWrongAnswer], a
 	ld a, [wCinnabarIslandCurScript]
 	jp CallFunctionInTable
 
@@ -32,7 +34,7 @@ CinnabarIslandDefaultScript:
 	ldh [hJoyHeld], a
 	ld a, $1
 	ld [wSimulatedJoypadStatesIndex], a
-	ld a, PAD_DOWN
+	ld a, PAD_DOWN | PAD_B
 	ld [wSimulatedJoypadStatesEnd], a
 	call StartSimulatingJoypadStates
 	xor a

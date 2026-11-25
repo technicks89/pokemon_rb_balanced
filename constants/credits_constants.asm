@@ -64,6 +64,63 @@
 	const CRED_FUKUI          ; $3D
 	const CRED_CLUB           ; $3E
 	const CRED_PAAD           ; $3F
+	const CRED_CREATOR        ; Legacy/Yellow Balanced
+	const CRED_DEVELOPER      ; Legacy/Yellow Balanced
+	const CRED_EDITOR         ; Legacy/Yellow Balanced
+	const CRED_MODERATORS     ; Legacy/Yellow Balanced
+	const CRED_PLAYTESTERS    ; Legacy/Yellow Balanced
+	const CRED_SPRITE_ARTISTS ; Legacy/Yellow Balanced
+	const CRED_BACKSPRITE_ARTISTS ; Legacy/Yellow Balanced
+	const CRED_TUTORIALS      ; Legacy/Yellow Balanced
+	const CRED_PRET1          ; Legacy/Yellow Balanced
+	const CRED_PRET2          ; Legacy/Yellow Balanced
+	const CRED_PRET3          ; Legacy/Yellow Balanced
+	const CRED_PRET4          ; Legacy/Yellow Balanced
+	const CRED_SMITH_PLAYS_POKEMON ; Legacy/Yellow Balanced
+	const CRED_SMITH          ; Legacy/Yellow Balanced
+	const CRED_CRZSHADOWS     ; Legacy/Yellow Balanced
+	const CRED_WEEBRA         ; Legacy/Yellow Balanced
+	const CRED_AERO           ; Legacy/Yellow Balanced
+	const CRED_ZACH           ; Legacy/Yellow Balanced
+	const CRED_KARLOS         ; Legacy/Yellow Balanced
+	const CRED_ISONA          ; Legacy/Yellow Balanced
+	const CRED_REGI           ; Legacy/Yellow Balanced
+	const CRED_DAILY          ; Legacy/Yellow Balanced
+	const CRED_OBELISK        ; Legacy/Yellow Balanced
+	const CRED_DISQ           ; Legacy/Yellow Balanced
+	const CRED_BRICE          ; Legacy/Yellow Balanced
+	const CRED_READERDRAGON   ; Legacy/Yellow Balanced
+	const CRED_SABLE          ; Legacy/Yellow Balanced
+	const CRED_SOUL           ; Legacy/Yellow Balanced
+	const CRED_TALOS          ; Legacy/Yellow Balanced
+	const CRED_ALAKADOOFF     ; Legacy/Yellow Balanced
+	const CRED_RWNE           ; Legacy/Yellow Balanced
+	const CRED_RANGI42        ; Legacy/Yellow Balanced
+	const CRED_PLAGUEVONKARMA ; Legacy/Yellow Balanced
+	const CRED_JOJOBEAR13     ; Legacy/Yellow Balanced
+	const CRED_YAKINEED       ; Legacy/Yellow Balanced
+	const CRED_PGATTIC        ; Legacy/Yellow Balanced
+	const CRED_XILLICIS       ; Legacy/Yellow Balanced
+	const CRED_DANNYE         ; Legacy/Yellow Balanced
+	const CRED_SOUPPOTATO     ; Legacy/Yellow Balanced
+	const CRED_VOLOVED        ; Legacy/Yellow Balanced
+	const CRED_VEGANLIES2ME   ; Legacy/Yellow Balanced
+	const CRED_SATOMEW        ; Legacy/Yellow Balanced
+	const CRED_TPP            ; Legacy/Yellow Balanced
+	const CRED_IDAIN          ; Legacy/Yellow Balanced
+	const CRED_NAYRU62        ; Legacy/Yellow Balanced
+	const CRED_JAAS           ; Legacy/Yellow Balanced
+	const CRED_LONGLOSTSOUL   ; Legacy/Yellow Balanced
+	const CRED_GHOSTMISSINGNO ; Legacy/Yellow Balanced
+	const CRED_ZETANULL       ; Legacy/Yellow Balanced
+	const CRED_CHAMBER        ; Legacy/Yellow Balanced
+	const CRED_SOLOO993       ; Legacy/Yellow Balanced
+	const CRED_BLUE_EMERALD   ; Legacy/Yellow Balanced
+	const CRED_LAKE           ; Legacy/Yellow Balanced
+	const CRED_NESLUG         ; Legacy/Yellow Balanced
+	const CRED_TOM_WANG       ; Legacy/Yellow Balanced
+	const CRED_YB_HEADER      ; Balanced
+	const CRED_TECHNICKS89    ; Balanced
 DEF NUM_CRED_STRINGS EQU const_value
 
 	const_def -1, -1

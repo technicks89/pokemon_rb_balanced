@@ -3,7 +3,8 @@
 ; Pallet Town events
 	const_def
 	const EVENT_FOLLOWED_OAK_INTO_LAB
-	const_skip 2
+	const EVENT_FIRST_POKECENTER
+	const_skip 1
 	const EVENT_HALL_OF_FAME_DEX_RATING
 	const_skip 2
 	const EVENT_PALLET_AFTER_GETTING_POKEBALLS
@@ -11,7 +12,8 @@
 	const EVENT_GOT_TOWN_MAP
 	const EVENT_ENTERED_BLUES_HOUSE
 	const EVENT_DAISY_WALKING
-	const_skip 5
+	const EVENT_MOM_CONGRATULATE_CHAMPION
+	const_skip 4
 	const EVENT_FOLLOWED_OAK_INTO_LAB_2
 	const EVENT_OAK_ASKED_TO_CHOOSE_MON
 	const EVENT_GOT_STARTER
@@ -101,7 +103,9 @@
 	const_next $150
 	const_skip
 	const EVENT_GOT_BIKE_VOUCHER
-	const_skip 4
+	const EVENT_LEFT_FANCLUB_AFTER_BIKE_VOUCHER
+	const EVENT_BEAT_JENNY
+	const_skip 2
 	const EVENT_SEEL_FAN_BOAST
 	const EVENT_PIKACHU_FAN_BOAST
 	const_skip 8
@@ -150,7 +154,9 @@
 	const_skip 20
 	const EVENT_SAFARI_GAME_OVER
 	const EVENT_IN_SAFARI_ZONE
-	const_skip 8
+	const EVENT_BEAT_NURSE_JOY
+	const_skip 6
+	const EVENT_GOT_FUCHSIA_FOSSIL_GIFT
 	const EVENT_GOT_TM06
 	const EVENT_BEAT_KOGA
 	const EVENT_BEAT_FUCHSIA_GYM_TRAINER_0
@@ -165,7 +171,9 @@
 	const EVENT_MANSION_SWITCH_ON
 	const_skip 16
 	const EVENT_BEAT_MANSION_1_TRAINER_0
-	const_skip 14
+	const EVENT_BEAT_POKEMONMANSION2F_OAK
+	const EVENT_BEAT_MEW
+	const_skip 12
 	const EVENT_GOT_TM38
 	const EVENT_BEAT_BLAINE
 	const EVENT_BEAT_CINNABAR_GYM_TRAINER_0
@@ -220,7 +228,9 @@
 
 ; Route 1 events
 	const_next $3C0
+	const_skip 2
 	const EVENT_GOT_POTION_SAMPLE
+	const EVENT_BEAT_ROUTE_1_OAK
 
 ; Route 2 events
 	const_next $3D8
@@ -308,6 +318,7 @@
 	const EVENT_BEAT_POWER_PLANT_VOLTORB_6
 	const EVENT_BEAT_POWER_PLANT_VOLTORB_7
 	const EVENT_BEAT_ZAPDOS
+	const EVENT_BEAT_CRAIG
 
 ; Route 11 events
 	const_next $470
@@ -551,7 +562,8 @@
 
 ; S.S. Anne events
 	const_next $5C0
-	const_skip 4
+	const_skip 3
+	const EVENT_SS_ANNE_PARTOFTHEGAME
 	const EVENT_BEAT_SS_ANNE_5_TRAINER_0
 	const EVENT_BEAT_SS_ANNE_5_TRAINER_1
 	const_skip 26
@@ -586,7 +598,7 @@
 	const EVENT_BEAT_VICTORY_ROAD_3_TRAINER_1
 	const EVENT_BEAT_VICTORY_ROAD_3_TRAINER_2
 	const EVENT_BEAT_VICTORY_ROAD_3_TRAINER_3
-	const_skip
+	const EVENT_BEAT_VICTORY_ROAD_3_TRAINER_4
 	const EVENT_VICTORY_ROAD_3_BOULDER_ON_SWITCH2
 
 ; Rocket Hideout events
@@ -712,25 +724,30 @@
 	const_next $8C0
 	const_skip
 	const EVENT_BEAT_MEWTWO
+	const EVENT_BEAT_SMITH
 
 ; Indigo Plateau events
 	const_next $8E0
 DEF INDIGO_PLATEAU_EVENTS_START EQU const_value
 	const_skip
 	const EVENT_BEAT_LORELEIS_ROOM_TRAINER_0
-	const_skip 4
+	const EVENT_BEAT_LORELEIS_ROOM_TRAINER_1
+	const_skip 3
 	const EVENT_AUTOWALKED_INTO_LORELEIS_ROOM
 	const_skip 2
 	const EVENT_BEAT_BRUNOS_ROOM_TRAINER_0
-	const_skip 4
+	const EVENT_BEAT_BRUNOS_ROOM_TRAINER_1
+	const_skip 3
 	const EVENT_AUTOWALKED_INTO_BRUNOS_ROOM
 	const_skip 2
 	const EVENT_BEAT_AGATHAS_ROOM_TRAINER_0
-	const_skip 4
+	const EVENT_BEAT_AGATHAS_ROOM_TRAINER_1
+	const_skip 3
 	const EVENT_AUTOWALKED_INTO_AGATHAS_ROOM
 	const_skip 2
 	const EVENT_BEAT_LANCES_ROOM_TRAINER_0
-	const_skip 4
+	const EVENT_BEAT_LANCES_ROOM_TRAINER_1
+	const_skip 3
 	const EVENT_BEAT_LANCE
 	const EVENT_LANCES_ROOM_LOCK_DOOR
 	const_skip
@@ -744,7 +761,10 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 	const_skip
 	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_0
 	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_1
-	const_skip 4
+	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_2
+	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_3
+	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_4
+	const EVENT_BEAT_VICTORY_ROAD_1_TRAINER_5
 	const EVENT_VICTORY_ROAD_1_BOULDER_ON_SWITCH
 
 ; Rock Tunnel events
@@ -771,6 +791,8 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 	const EVENT_SEAFOAM4_BOULDER2_DOWN_HOLE
 	const_skip 8
 	const EVENT_BEAT_ARTICUNO
+	const EVENT_BEAT_WEEBRA
+	const EVENT_INITIATED_WEEBRA_BATTLE
 
 ; End of events
 	const_next $A00

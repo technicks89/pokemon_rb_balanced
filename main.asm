@@ -147,7 +147,6 @@ INCLUDE "engine/pokemon/bills_pc.asm"
 SECTION "Battle Engine 3", ROMX
 
 INCLUDE "engine/battle/print_type.asm"
-INCLUDE "engine/battle/save_trainer_name.asm"
 INCLUDE "engine/battle/move_effects/focus_energy.asm"
 
 
@@ -185,7 +184,6 @@ INCLUDE "engine/slots/game_corner_slots.asm"
 SECTION "Battle Engine 7", ROMX
 
 INCLUDE "data/moves/moves.asm"
-INCLUDE "data/pokemon/base_stats.asm"
 INCLUDE "data/pokemon/cries.asm"
 INCLUDE "engine/battle/unused_stats_functions.asm"
 INCLUDE "engine/battle/scroll_draw_trainer_pic.asm"
@@ -352,5 +350,22 @@ INCLUDE "data/moves/animations.asm"
 INCLUDE "data/battle_anims/subanimations.asm"
 INCLUDE "data/battle_anims/frame_blocks.asm"
 INCLUDE "engine/movie/evolution.asm"
+
+
+SECTION "Balanced Engine 1", ROMX
+
+INCLUDE "engine/items/super_rod.asm"
+INCLUDE "engine/menus/sort_items.asm"
+
 INCLUDE "engine/overworld/elevator.asm"
 INCLUDE "engine/items/tm_prices.asm"
+INCLUDE "engine/menus/item_descriptions.asm"
+INCLUDE "engine/gfx/animated_tiles_code.asm"
+INCLUDE "engine/overworld/field_moves.asm"
+INCLUDE "text/tmhm_names.asm"
+INCLUDE "engine/menus/pick_starter.asm"
+
+
+SECTION "Base Stats", ROMX
+
+INCLUDE "data/pokemon/base_stats.asm"

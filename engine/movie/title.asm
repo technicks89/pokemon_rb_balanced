@@ -129,6 +129,9 @@ ENDC
 IF DEF(_BLUE)
 	ld a, STARTER2 ; which Pokemon to show first on the title screen
 ENDC
+IF DEF(_GREEN)
+	ld a, VENUSAUR ; which Pokemon to show first on the title screen
+ENDC
 	ld [wTitleMonSpecies], a
 	call LoadTitleMonSprite
 
@@ -142,7 +145,7 @@ ENDC
 	call TitleScreenCopyTileMapToVRAM
 	ld b, SET_PAL_TITLE_SCREEN
 	call RunPaletteCommand
-	call GBPalNormal
+	call LoadGBPal
 	ld a, %11100100
 	ldh [rOBP0], a
 
@@ -395,9 +398,13 @@ CopyrightTextString:
 
 INCLUDE "data/pokemon/title_mons.asm"
 
-; prints version text (red, blue)
+; prints version text (red, blue, green)
 PrintGameVersionOnTitleScreen:
+IF DEF(_GREEN)
+	hlcoord 6, 8 ; "Green Version" is one tile longer
+ELSE
 	hlcoord 7, 8
+ENDC
 	ld de, VersionOnTitleScreenText
 	jp PlaceString
 
@@ -408,6 +415,9 @@ IF DEF(_RED)
 ENDC
 IF DEF(_BLUE)
 	db $61,$62,$63,$64,$65,$66,$67,$68,"@" ; "Blue Version"
+ENDC
+IF DEF(_GREEN)
+	db $62,$63,$64,$7F,$65,$66,$67,$68,$69,"@" ; "Green Version"
 ENDC
 
 DebugNewGamePlayerName:

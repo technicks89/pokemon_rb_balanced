@@ -65,6 +65,63 @@ CreditsTextPointers:
 	dw CredFukui
 	dw CredClub
 	dw CredPAAD
+	dw CreditsText_Creator
+	dw CreditsText_Developer
+	dw CreditsText_Editor
+	dw CreditsText_Moderators
+	dw CreditsText_Playtesters
+	dw CreditsText_SpriteArtists
+	dw CreditsText_BackspriteArtists
+	dw CreditsText_Tutorials
+	dw CreditsText_Pret1
+	dw CreditsText_Pret2
+	dw CreditsText_Pret3
+	dw CreditsText_Pret4
+	dw CreditsText_SmithPlaysPokemon
+	dw CreditsText_Smith
+	dw CreditsText_cRzShadows
+	dw CreditsText_Weebra
+	dw CreditsText_Aero
+	dw CreditsText_Zach
+	dw CreditsText_Karlos
+	dw CreditsText_Isona
+	dw CreditsText_Regi
+	dw CreditsText_Daily
+	dw CreditsText_Obelisk
+	dw CreditsText_Disq
+	dw CreditsText_Brice
+	dw CreditsText_ReaderDragon
+	dw CreditsText_Sable
+	dw CreditsText_Soul
+	dw CreditsText_Talos
+	dw CreditsText_Alakadoof
+	dw CreditsText_Rwne
+	dw CreditsText_Rangi42
+	dw CreditsText_PlagueVonKarma
+	dw CreditsText_Jojobear13
+	dw CreditsText_YakiNeen
+	dw CreditsText_Pgattic
+	dw CreditsText_Xillicis
+	dw CreditsText_Dannye
+	dw CreditsText_SoupPotato
+	dw CreditsText_Voloved
+	dw CreditsText_Veganlies2me
+	dw CreditsText_SatoMew
+	dw CreditsText_TPP
+	dw CreditsText_Idain
+	dw CreditsText_Nayru62
+	dw CreditsText_Jaas
+	dw CreditsText_Longlostsoul
+	dw CreditsText_GhostMissingNo
+	dw CreditsText_ZetaNull
+	dw CreditsText_Chamber
+	dw CreditsText_Soloo993
+	dw CreditsText_BlueEmerald
+	dw CreditsText_Lake
+	dw CreditsText_Neslug
+	dw CreditsText_TomWang
+	dw CreditsText_YBHeader
+	dw CreditsText_Technicks89
 	assert_table_length NUM_CRED_STRINGS
 
 CredVersion:
@@ -73,6 +130,9 @@ IF DEF(_RED)
 ENDC
 IF DEF(_BLUE)
 	db -8, "BLUE VERSION STAFF@"
+ENDC
+IF DEF(_GREEN)
+	db -9, "GREEN VERSION STAFF@"
 ENDC
 CredTajiri:
 	db -6, "SATOSHI TAJIRI@"
@@ -200,3 +260,119 @@ CredClub:
 	db -9, "NCL SUPER MARIO CLUB@"
 CredPAAD:
 	db -5, "PAAD TESTING@"
+
+; Yellow Legacy and Yellow Balanced credits
+CreditsText_Creator:
+	db -4, "CREATED BY@"
+CreditsText_Developer:
+	db -3, "DEVELOPER@"
+CreditsText_Editor:
+	db -2, "EDITOR@"
+CreditsText_Moderators:
+	db -4, "MODERATORS@"
+CreditsText_Playtesters:
+	db -4, "PLAYTESTERS@"
+CreditsText_SpriteArtists:
+	db -6, "SPRITE ARTISTS@"
+CreditsText_BackspriteArtists:
+	db -8, "BACKSPRITE ARTISTS@"
+CreditsText_Tutorials:
+	db -7, "TUTORIALS / CODE@"
+CreditsText_Pret1:
+	db -7, "THANK YOU TO THE@"
+CreditsText_Pret2:
+	db -7, "PRET TEAM FOR THE@"
+CreditsText_Pret3:
+	db -3, "POKERED@"
+CreditsText_Pret4:
+	db -4, "DISASSEMBLY@"
+CreditsText_SmithPlaysPokemon:
+	db -7, "SMITHPLAYSPOKEMON@"
+CreditsText_Smith:
+	db -6, "THE SMITH PLAYS@"
+CreditsText_cRzShadows:
+	db -4, "CRZ SHADOWS@"
+CreditsText_Weebra:
+	db -2, "WEEBRA@"
+CreditsText_Aero:
+	db -1, "AERO@"
+CreditsText_Zach:
+	db -3, "ZUPERZACH@"
+CreditsText_Karlos:
+	db -2, "KARLOS@"
+CreditsText_Isona:
+	db -1, "ISONA@"
+CreditsText_Regi:
+	db -1, "REGI@"
+CreditsText_Daily:
+	db -1, "DAILY@"
+CreditsText_Obelisk:
+	db -2, "OBELISK@"
+CreditsText_Disq:
+	db -1, "DISQ@"
+CreditsText_Brice:
+	db -1, "BRICE@"
+CreditsText_ReaderDragon:
+	db -5, "READER DRAGON@"
+CreditsText_Sable:
+	db -1, "SABLE@"
+CreditsText_Soul:
+	db -4, "SOULXCROSS@"
+CreditsText_Talos:
+	db -1, "TALOS@"
+CreditsText_Alakadoof:
+	db -3, "ALAKADOOF@"
+CreditsText_Rwne:
+	db -1, "RWNE@"
+CreditsText_Rangi42:
+	db -2, "RANGI42@"
+CreditsText_PlagueVonKarma:
+	db -6, "PLAGUEVONKARMA@"
+CreditsText_Jojobear13:
+	db -4, "JOJOBEAR13@"
+CreditsText_YakiNeen:
+	db -3, "YAKINEEN@"
+CreditsText_Pgattic:
+	db -2, "PGATTIC@"
+CreditsText_Xillicis:
+	db -3, "XILLICIS@"
+CreditsText_Dannye:
+	db -2, "DANNYE@"
+CreditsText_SoupPotato:
+	db -4, "SOUPPOTATO@"
+CreditsText_Voloved:
+	db -2, "VOLOVED@"
+CreditsText_Veganlies2me:
+	db -5, "VEGANLIES2ME@"
+CreditsText_SatoMew:
+	db -2, "SATOMEW@"
+CreditsText_TPP:
+	db -8, "TWITCHPLAYSPOKEMON@"
+CreditsText_Idain:
+	db -1, "IDAIN@"
+CreditsText_Nayru62:
+	db -2, "NAYRU62@"
+CreditsText_Jaas:
+	db -4, "JaaShooUhh@"
+CreditsText_Longlostsoul:
+	db -4, "MADAME FROG@"
+CreditsText_GhostMissingNo:
+	db -6, "GHOST-MISSINGNO@"
+CreditsText_ZetaNull:
+	db -3, "ZETA NULL@"
+CreditsText_Chamber:
+	db -2, "CHAMBER@"
+CreditsText_Soloo993:
+	db -3, "SOLOO993@"
+CreditsText_BlueEmerald:
+	db -5, "BLUE EMERALD@"
+CreditsText_Lake:
+	db -1, "LAKE@"
+CreditsText_Neslug:
+	db -2, "NESLUG@"
+CreditsText_TomWang:
+	db -3, "TOM WANG@"
+CreditsText_YBHeader:
+	db -7, "YELLOW BALANCED@"
+CreditsText_Technicks89:
+	db -5, "TECHNICKS89@"

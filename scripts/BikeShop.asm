@@ -63,6 +63,9 @@ BikeShopClerkText:
 	call PlaceString
 	ld hl, BikeShopClerkDoYouLikeItText
 	call PrintText
+	; This fixes the bike shop instatext glitch
+	ld hl, wStatusFlags5
+	res BIT_NO_TEXT_DELAY, [hl]
 	call HandleMenuInput
 	bit B_PAD_B, a
 	jr nz, .cancel

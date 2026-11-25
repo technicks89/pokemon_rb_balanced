@@ -67,11 +67,21 @@ DaycareGentlemanText:
 	ld [wMonDataLocation], a
 	call LoadMonData
 	callfar CalcLevelFromExperience
+
+	push bc
+	push de
+	farcall GetHardLevelCap ; e = the level cap (MAX_LEVEL unless Hard rules)
+	ld b, e
+	pop de
+	ld a, b
+	ld [wMaxDaycareLevel], a
 	ld a, d
-	cp MAX_LEVEL
+	cp b
+	pop bc
 	jr c, .skipCalcExp
 
-	ld d, MAX_LEVEL
+	ld a, [wMaxDaycareLevel]
+	ld d, a
 	callfar CalcExperience
 	ld hl, wDayCareMonExp
 	ldh a, [hExperience]
@@ -80,7 +90,8 @@ DaycareGentlemanText:
 	ld [hli], a
 	ldh a, [hExperience + 2]
 	ld [hl], a
-	ld d, MAX_LEVEL
+	ld a, [wMaxDaycareLevel]
+	ld d, a
 
 .skipCalcExp
 	xor a

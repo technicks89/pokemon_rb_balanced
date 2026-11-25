@@ -17,3 +17,12 @@ IF DEF(_BLUE)
 	db DRATINI,  24
 	db PORYGON,  18
 ENDC
+IF DEF(_GREEN)
+	db ABRA,      8
+	db CLEFAIRY, 10
+	db NIDORINA, 17
+
+	db DRATINI,  21
+	db JYNX,     23
+	db PORYGON,  22
+ENDC

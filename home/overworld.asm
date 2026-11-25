@@ -94,7 +94,9 @@ OverworldLoopLessDelay::
 	call IsSpriteOrSignInFrontOfPlayer
 	ldh a, [hTextID]
 	and a
-	jp z, OverworldLoop
+	jr nz, .displayDialogue
+	predef TryFieldMove ; smart HMs: Cut/Surf/Strength by facing the tile
+	jp OverworldLoop
 .displayDialogue
 	predef GetTileAndCoordsInFrontOfPlayer
 	call UpdateSprites
@@ -280,10 +282,33 @@ OverworldLoopLessDelay::
 	dec a ; riding a bike?
 	jr nz, .normalPlayerSpriteAdvancement
 	ld a, [wMovementFlags]
-	bit BIT_LEDGE_OR_FISHING, a
+	bit BIT_LEDGE_OR_FISHING, a ; jumping a ledge?
 	jr nz, .normalPlayerSpriteAdvancement
-	call DoBikeSpeedup
+	call DoBikeSpeedup ; if riding a bike and not jumping a ledge
+	call DoBikeSpeedup ; added
+	call DoBikeSpeedup ; added
+	jr .notRunning
 .normalPlayerSpriteAdvancement
+	ld a, [wNoSprintSteps]
+	cp 0
+	jr nz, .notRunning ; Don't sprite right after jumping a ledge
+	; Make you surf at bike speed
+	ld a, [wWalkBikeSurfState]
+	cp a, $02
+	jr z, .surfFaster
+	; Add running shoes
+	ld a, [hJoyHeld] ; Check what buttons are being pressed
+	and PAD_B ; Are you holding B?
+	jr z, .notRunning ; If you aren't holding B, skip ahead to step normally.
+.surfFaster
+	call DoBikeSpeedup ; Make you go faster if you were holding B
+.notRunning ; Normal code resumes here
+	ld a, [wNoSprintSteps] ; Load the value from wNoSpriteSteps into register a
+	cp 0                  ; Compare the value in a with 0
+	jr z, .skipDecrement  ; Jump to skipDecrement if zero flag is set (i.e., a == 0)
+	dec a                 ; Decrement a
+	.skipDecrement:
+	ld [wNoSprintSteps], a ; Store the value back in wNoSpriteSteps
 	call AdvancePlayerSprite
 	ld a, [wWalkCounter]
 	and a
@@ -373,7 +398,7 @@ NewBattle::
 	and a
 	ret
 
-; function to make bikes twice as fast as walking
+; advance the player sprite an extra step (used to speed up biking, surfing and running)
 DoBikeSpeedup::
 	ld a, [wNPCMovementScriptPointerTableNum]
 	and a
@@ -381,7 +406,7 @@ DoBikeSpeedup::
 	ld a, [wCurMap]
 	cp ROUTE_17 ; Cycling Road
 	jr nz, .goFaster
-	ldh a, [hJoyHeld]
+	ld a, [hJoyHeld]
 	and PAD_UP | PAD_LEFT | PAD_RIGHT
 	ret nz
 .goFaster
@@ -551,6 +576,8 @@ CheckMapConnections::
 	cp $ff
 	jr nz, .checkEastMap
 	ld a, [wWestConnectedMap]
+	cp $ff
+	jr z, .checkEastMap
 	ld [wCurMap], a
 	ld a, [wWestConnectedMapXAlignment] ; new X coordinate upon entering west map
 	ld [wXCoord], a
@@ -588,6 +615,8 @@ CheckMapConnections::
 	cp b
 	jr nz, .checkNorthMap
 	ld a, [wEastConnectedMap]
+	cp $ff
+	jr z, .checkNorthMap
 	ld [wCurMap], a
 	ld a, [wEastConnectedMapXAlignment] ; new X coordinate upon entering east map
 	ld [wXCoord], a
@@ -624,6 +653,8 @@ CheckMapConnections::
 	cp $ff
 	jr nz, .checkSouthMap
 	ld a, [wNorthConnectedMap]
+	cp $ff
+	jr z, .checkSouthMap
 	ld [wCurMap], a
 	ld a, [wNorthConnectedMapYAlignment] ; new Y coordinate upon entering north map
 	ld [wYCoord], a
@@ -652,6 +683,8 @@ CheckMapConnections::
 	cp b
 	jr nz, .didNotEnterConnectedMap
 	ld a, [wSouthConnectedMap]
+	cp $ff
+	jr z, .didNotEnterConnectedMap
 	ld [wCurMap], a
 	ld a, [wSouthConnectedMapYAlignment] ; new Y coordinate upon entering south map
 	ld [wYCoord], a
@@ -1971,6 +2004,11 @@ RunMapScript::
 
 LoadWalkingPlayerSpriteGraphics::
 	ld de, RedSprite
+	ld a, [wPlayerGender]
+	and a
+	jr z, .notGirl
+	ld de, GreenSprite
+.notGirl
 	ld hl, vNPCSprites
 	jr LoadPlayerSpriteGraphicsCommon
 
@@ -1981,6 +2019,11 @@ LoadSurfingPlayerSpriteGraphics::
 
 LoadBikePlayerSpriteGraphics::
 	ld de, RedBikeSprite
+	ld a, [wPlayerGender]
+	and a
+	jr z, .notGirl
+	ld de, GreenBikeSprite
+.notGirl
 	ld hl, vNPCSprites
 
 LoadPlayerSpriteGraphicsCommon::

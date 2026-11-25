@@ -249,7 +249,11 @@ wPlayerMonNumber:: db
 ; the address of the menu cursor's current location within wTileMap
 wMenuCursorLocation:: dw
 
-	ds 2
+; index in party of currently battling mon
+wMaxDaycareLevel:: db
+
+; level a mon had before leveling up (to learn every move from its old to new level)
+wTempLevelStore:: db
 
 ; how many times should HandleMenuInput poll the joypad state before it returns?
 wMenuJoypadPollCount:: db
@@ -391,13 +395,22 @@ wSlotMachineSevenAndBarModeChance:: db
 	ds 2
 ; ROM back to return to when the player is done with the slot machine
 wSlotMachineSavedROMBank:: db
-	ds 166
+
+; Move Buffer stuff for Mateo's code
+wMoveBuffer::
+wRelearnableMoves::
+	ds 164
+; Try not to use this stack.
+; A good amount of space is needed to store data for the move relearner.
+; If it's like, 2, it'll lag like crazy and show garbage from elsewhere.
+
 wLuckySlotHiddenEventIndex:: db
 
 NEXTU
 ; values between 0-6. Shake screen horizontally, shake screen vertically, blink Pokemon...
 wAnimationType:: db
-	ds 29
+wMoveListCounter:: db
+	ds 28
 wAnimPalette:: db
 
 NEXTU
@@ -508,7 +521,13 @@ wLowHealthAlarmDisabled:: db
 
 wPlayerMonMinimized:: db
 
-	ds 13
+	ds 2
+
+wEXPBarPixelLength::  ds 1
+wEXPBarBaseEXP::      ds 3
+wEXPBarCurEXP::       ds 3
+wEXPBarNeededEXP::    ds 3
+wEXPBarKeepFullFlag:: ds 1
 
 UNION
 ; the amount of damage accumulated by the enemy while biding
@@ -576,6 +595,7 @@ wEnemyMonEvasionMod:: db
 wEnemyMonStatModsEnd::
 
 NEXTU
+wTempColCoords::
 	ds 30
 wEngagedTrainerClass:: db
 wEngagedTrainerSet:: db
@@ -798,7 +818,10 @@ wBadgeNameTile:: db
 ; badge is owned) to be drawn on the trainer screen
 ; the byte after the list gets read when shifting back one byte
 wBadgeOrFaceTiles:: ds NUM_BADGES + 1
-	ds 1
+
+; Used for checking whether we can call sort on the item menu
+wTempFlag:: db
+
 ; temporary list created when displaying the badges on the trainer screen
 ; one byte for each badge; 0 = not obtained, 1 = obtained
 wTempObtainedBadgesBooleans:: ds NUM_BADGES
@@ -1036,7 +1059,7 @@ wNPCMovementScriptSpriteOffset:: db
 
 wScriptedNPCWalkCounter:: db
 
-	ds 1
+wBoulderSFXCheck:: db ; used for playing switch sounds in victory road
 
 ; always 0 since full CGB support was not implemented
 wOnCGB:: db
@@ -1093,8 +1116,19 @@ wItemList:: ds 16
 
 wListPointer:: dw
 
+UNION
 ; used to store pointers, but never read
 wUnusedNamePointer:: dw
+
+NEXTU
+; Pick Starter menu (engine/menus/pick_starter.asm). Safe to share: the only
+; writers of wUnusedNamePointer (battle and link code) never run during the
+; picker.
+; frames left before the highlighted mon's picture loads
+wPickStarterPicDelay:: db
+; preview info shown next to the picture (PICK_STARTER_PAGE_* constant)
+wPickStarterPage:: db
+ENDU
 
 wItemPrices:: dw
 
@@ -1206,11 +1240,11 @@ wBattleMon:: battle_struct wBattleMon
 
 wTrainerClass:: db
 
-	ds 1
-
 wTrainerPicPointer:: dw
 
-	ds 1
+; used by pureRGB AI
+wEnemyLastSelectedMoveDisable:: db
+wPlayerLastSelectedMove:: db
 
 UNION
 wTempMoveNameBuffer:: ds MOVE_NAME_LENGTH
@@ -1219,14 +1253,16 @@ NEXTU
 wLearnMoveMonName:: ds NAME_LENGTH
 ENDU
 
-	ds 2
+; For the pureRGB AI enhancements
+wAIMoveSpamAvoider:: db
+wAITargetMonStatus:: db
+wAITargetMonType1:: db
+wAITargetMonType2:: db
 
 ; money received after battle = base money × level of last enemy mon
 wTrainerBaseMoney:: dw ; BCD
 
 wToggleableObjectCounter:: db
-
-	ds 1
 
 ; 13 bytes for the letters of the opposing trainer
 ; the name is terminated with $50 with possible
@@ -1316,8 +1352,6 @@ wEnemyToxicCounter:: db
 ; high nibble: which move is disabled (1-4)
 ; low nibble: disable turns left
 wEnemyDisabledMove:: db
-
-	ds 1
 
 UNION
 ; the amount of damage accumulated by the player while biding
@@ -1550,8 +1584,8 @@ wSavedTileAnimations:: db
 
 wDamage:: dw
 
-	ds 2
-
+wRepelType:: db
+wRepelTypeSteps:: db
 wRepelRemainingSteps:: db
 
 ; list of moves for FormatMovesString
@@ -1679,7 +1713,7 @@ wPrize1:: db
 wPrize2:: db
 wPrize3:: db
 
-	ds 1
+wNoSprintSteps:: db
 
 ; This union spans 17 bytes.
 UNION
@@ -1930,7 +1964,8 @@ wPalletTownCurScript:: db
 	ds 1
 wBluesHouseCurScript:: db
 wViridianCityCurScript:: db
-	ds 2
+wRoute1CurScript:: db
+	ds 1
 wPewterCityCurScript:: db
 wRoute3CurScript:: db
 wRoute4CurScript:: db
@@ -2021,7 +2056,7 @@ wLancesRoomCurScript:: db
 	ds 4
 wSilphCo10FCurScript:: db
 wSilphCo11FCurScript:: db
-	ds 1
+wFuchsiaPokecenterCurScript:: db
 wFuchsiaGymCurScript:: db
 wSaffronGymCurScript:: db
 	ds 1
@@ -2038,10 +2073,26 @@ wSeafoamIslandsB3FCurScript:: db
 wRoute23CurScript:: db
 wSeafoamIslandsB4FCurScript:: db
 wRoute18Gate1FCurScript:: db
-	ds 78
+	; ds 78
 wGameProgressFlagsEnd::
 
-	ds 56
+wDifficulty::
+	; a DIFFICULTY_* constant:
+	; $00 = normal
+	; $01 = hard
+	; $02 = pick starter (normal rules, any starter)
+		ds 1
+
+wPlayerGender::
+	; $00 = male
+	; $01 = female
+		ds 1
+
+; Pick Starter mode: the Pokémon whose line replaces the rival's starter line
+; in his teams (0: he keeps the starter, wRivalStarter)
+wRivalCounterMon:: db
+
+	ds 53 ; unused
 
 wObtainedHiddenItemsFlags:: flag_array MAX_HIDDEN_ITEMS
 
@@ -2136,7 +2187,11 @@ wCardKeyDoorX:: db
 wFirstLockTrashCanIndex:: db
 wSecondLockTrashCanIndex:: db
 
-	ds 2
+	ds 1
+
+wGameStage:: db
+	; $00 = before champion fight
+	; $01 = post game
 
 wEventFlags:: flag_array NUM_EVENTS
 
@@ -2185,7 +2240,12 @@ ENDR
 
 wTrainerHeaderPtr:: dw
 
-	ds 6
+; Used on the new status screen
+wDVCalcVar1::
+	ds 2
+
+wDVCalcVar2::
+	ds 5
 
 ; the trainer the player must face after getting a wrong answer in the Cinnabar
 ; gym quiz
@@ -2195,7 +2255,7 @@ wOpponentAfterWrongAnswer:: db
 ; mostly copied from map-specific map script pointer and written back later
 wCurMapScript:: db
 
-	ds 7
+wStartBattleLevels:: ds PARTY_LENGTH ; pureRGBnote: ADDED: tracker for base stats of the player pokemon in battle, used for comparisons in opponent AI
 
 wPlayTimeHours:: db
 wPlayTimeMaxed:: db

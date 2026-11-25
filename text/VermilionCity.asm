@@ -126,3 +126,51 @@ _VermilionCityGymSignText::
 _VermilionCityHarborSignText::
 	text "VERMILION HARBOR"
 	done
+
+_OfficerJennyBeforeChampionText::
+	text "I'm OFFICER JENNY!"
+
+	para "I keep the peace"
+	line "here in VERMILION."
+
+	para "Keep your #MON"
+	line "out of trouble!"
+	done
+
+_JennyBattleText::
+	text "OFFICER JENNY:"
+	line "So, you're the new"
+	cont "CHAMPION!"
+
+	para "My #MON keep"
+	line "VERMILION safe."
+	cont "Let's see how they"
+	cont "stack up to yours!"
+
+	para "Will you battle"
+	line "me?"
+	done
+
+_JennyRefusedText::
+	text "Oh, that's too"
+	line "bad. Maybe"
+	cont "another time."
+	done
+
+_JennyAcceptedText::
+	text "I knew you"
+	line "wouldn't back"
+	cont "down!"
+	done
+
+_JennyAfterBattleText::
+	text "Incredible!"
+
+	para "You and your"
+	line "#MON are"
+	cont "unstoppable!"
+
+	para "Keep up the"
+	line "great work,"
+	cont "CHAMPION!"
+	done

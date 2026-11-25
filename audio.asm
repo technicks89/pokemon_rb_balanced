@@ -352,9 +352,13 @@ INCLUDE "audio/sfx/cry21_3.asm"
 INCLUDE "audio/sfx/cry22_3.asm"
 
 
-SECTION "Audio Engine 1", ROMX
+SECTION "Play Battle Music", ROMX
 
 INCLUDE "audio/play_battle_music.asm"
+
+
+SECTION "Audio Engine 1", ROMX
+
 INCLUDE "audio/engine_1.asm"
 INCLUDE "audio/alternate_tempo.asm"
 

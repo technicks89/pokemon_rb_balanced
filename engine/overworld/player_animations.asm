@@ -380,12 +380,29 @@ FishingAnim:
 	call DelayFrames
 	ld hl, wMovementFlags
 	set BIT_LEDGE_OR_FISHING, [hl]
+	ld a, [wPlayerGender]
+	and a
+	jr z, .BoySpriteLoad
+	ld de, GreenSprite
+	ld hl, vNPCSprites tile $00
+	lb bc, BANK(GreenSprite), 12
+	jr .KeepLoadingSpriteStuff
+.BoySpriteLoad
 	ld de, RedSprite
 	ld hl, vNPCSprites tile $00
 	lb bc, BANK(RedSprite), 12
+.KeepLoadingSpriteStuff
 	call CopyVideoData
+	ld a, [wPlayerGender] ; added gender check
+	and a      ; added gender check
+	jr z, .BoyTiles ; skip loading Green's stuff if you're Red
+	ld a, $4
+	ld hl, GreenFishingTiles
+	jr .ContinueRoutine ; go back to main routine after loading Green's stuff
+.BoyTiles ; alternately, load Red's stuff
 	ld a, $4
 	ld hl, RedFishingTiles
+.ContinueRoutine
 	call LoadAnimSpriteGfx
 	ld a, [wSpritePlayerStateData1ImageIndex]
 	ld c, a
@@ -486,6 +503,12 @@ RedFishingTiles:
 	fishing_gfx RedFishingTilesFront, 2, $02
 	fishing_gfx RedFishingTilesBack,  2, $06
 	fishing_gfx RedFishingTilesSide,  2, $0a
+	fishing_gfx RedFishingRodTiles,   2, $fd
+
+GreenFishingTiles:
+	fishing_gfx GreenFishingTilesFront, 2, $02
+	fishing_gfx GreenFishingTilesBack,  2, $06
+	fishing_gfx GreenFishingTilesSide,  2, $0a
 	fishing_gfx RedFishingRodTiles,   3, $fd
 
 _HandleMidJump::
@@ -502,6 +525,13 @@ _HandleMidJump::
 	ld [wSpritePlayerStateData1YPixels], a
 	ret
 .finishedJump
+	ld a, 3
+	ld [wNumberOfNoRandomBattleStepsLeft], a
+	ld a, [wStatusFlags2]
+	set BIT_WILD_ENCOUNTER_COOLDOWN, a ; set bit for no encounters
+	ld [wStatusFlags2], a
+	ld a, 8
+	ld [wNoSprintSteps], a
 	ld a, [wWalkCounter]
 	cp 0
 	ret nz

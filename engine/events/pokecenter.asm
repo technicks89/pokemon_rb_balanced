@@ -1,7 +1,12 @@
 DisplayPokemonCenterDialogue_::
 	call SaveScreenTilesToBuffer1 ; save screen
+	CheckEvent EVENT_FIRST_POKECENTER
+	jr nz, .fastHeal ; after the first heal, skip straight to healing
 	ld hl, PokemonCenterWelcomeText
 	call PrintText
+	ld a, [wPartyCount]
+	and a
+	jp z, .noPokemon
 	ld hl, wStatusFlags4
 	bit BIT_USED_POKECENTER, [hl]
 	set BIT_UNKNOWN_4_1, [hl]
@@ -18,6 +23,16 @@ DisplayPokemonCenterDialogue_::
 	call LoadScreenTilesFromBuffer1 ; restore screen
 	ld hl, NeedYourPokemonText
 	call PrintText
+	jr .heal
+.fastHeal
+	ld a, [wPartyCount]
+	and a
+	jr z, .noPokemon
+	ld hl, ShallWeHealYourPokemonFastText
+	call PrintText
+	call SetLastBlackoutMap
+	call LoadScreenTilesFromBuffer1 ; restore screen
+.heal
 	ld a, $18
 	ld [wSprite01StateData1ImageIndex], a ; make the nurse turn to face the machine
 	call Delay3
@@ -31,13 +46,21 @@ DisplayPokemonCenterDialogue_::
 	ld [wLastMusicSoundID], a
 	ld [wNewSoundID], a
 	call PlaySound
+	CheckEvent EVENT_FIRST_POKECENTER
+	jr nz, .fightingFitShort
 	ld hl, PokemonFightingFitText
 	call PrintText
+.fightingFitShort
 	ld a, $14
 	ld [wSprite01StateData1ImageIndex], a ; make the nurse bow
 	ld c, a
 	call DelayFrames
+	SetEvent EVENT_FIRST_POKECENTER
 	jr .done
+.noPokemon
+	ld hl, NoPokemonToHealText
+	call PrintText
+	jp UpdateSprites
 .declinedHealing
 	call LoadScreenTilesFromBuffer1 ; restore screen
 .done
@@ -54,6 +77,11 @@ ShallWeHealYourPokemonText:
 	text_far _ShallWeHealYourPokemonText
 	text_end
 
+ShallWeHealYourPokemonFastText:
+	text_far _ShallWeHealYourPokemonText
+	text_pause
+	text_end
+
 NeedYourPokemonText:
 	text_far _NeedYourPokemonText
 	text_end
@@ -65,4 +93,8 @@ PokemonFightingFitText:
 PokemonCenterFarewellText:
 	text_pause
 	text_far _PokemonCenterFarewellText
+	text_end
+
+NoPokemonToHealText:
+	text_far _NoPokemonToHealText
 	text_end

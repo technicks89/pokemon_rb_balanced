@@ -43,6 +43,8 @@ HallOfFameResetEventsAndSaveScript:
 	ld [wHallOfFameCurScript], a
 	; Elite 4 events
 	ResetEventRange INDIGO_PLATEAU_EVENTS_START, INDIGO_PLATEAU_EVENTS_END, 1
+	ld a, 1
+	ld [wGameStage], a
 	xor a
 	ld [wHallOfFameCurScript], a
 	ld a, PALLET_TOWN
@@ -91,7 +93,15 @@ HallOfFameOakCongratulationsScript:
 	ld [wJoyIgnore], a
 	inc a ; PLAYER_DIR_RIGHT
 	ld [wPlayerMovingDirection], a
+	ld a, [wGameStage] ; Check if player has beat the game
+	and a
+	jp nz, .RematchText
+.OriginalText
 	ld a, TEXT_HALLOFFAME_OAK
+	jr .continue
+.RematchText
+	ld a, TEXT_HALLOFFAME_REMATCH_OAK
+.continue
 	ldh [hTextID], a
 	call DisplayTextID
 	ld a, PAD_BUTTONS | PAD_CTRL_PAD
@@ -99,6 +109,42 @@ HallOfFameOakCongratulationsScript:
 	ld a, TOGGLE_CERULEAN_CAVE_GUY
 	ld [wToggleableObjectIndex], a
 	predef HideObject
+	ld a, TOGGLE_OAKS_LAB_OAK_1
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_ROUTE_1_OAK
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	ld a, TOGGLE_CHAMPIONS_ROOM_OAK
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_INDIGO_PLATEAU_LOBBY_POST_GAME_CLERK
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	ld a, TOGGLE_LORELEIS_ROOM_LORELEI
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_LORELEIS_ROOM_LORELEI_REMATCH
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	ld a, TOGGLE_BRUNOS_ROOM_BRUNO
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_BRUNOS_ROOM_BRUNO_REMATCH
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	ld a, TOGGLE_AGATHAS_ROOM_AGATHA
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_AGATHAS_ROOM_AGATHA_REMATCH
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	ld a, TOGGLE_LANCES_ROOM_LANCE
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_LANCES_ROOM_LANCE_REMATCH
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
 	ld a, SCRIPT_HALLOFFAME_RESET_EVENTS_AND_SAVE
 	ld [wHallOfFameCurScript], a
 	ret
@@ -106,7 +152,12 @@ HallOfFameOakCongratulationsScript:
 HallOfFame_TextPointers:
 	def_text_pointers
 	dw_const HallOfFameOakText, TEXT_HALLOFFAME_OAK
+	dw_const HallOfFameRematchOakText, TEXT_HALLOFFAME_REMATCH_OAK
 
 HallOfFameOakText:
 	text_far _HallOfFameOakText
+	text_end
+
+HallOfFameRematchOakText:
+	text_far _HallOfFameRematchOakText
 	text_end

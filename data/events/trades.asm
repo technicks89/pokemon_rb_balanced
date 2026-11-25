@@ -16,13 +16,35 @@ TradeMons:
 	; post-trade text. English Yellow changed _AfterTrade2Text to
 	; not mention evolution.
 	npctrade NIDORINO,   NIDORINA,  TRADE_DIALOGSET_CASUAL,    "TERRY"      ; used in ROUTE_11_GATE_2F
+IF DEF(_GREEN)
+	npctrade ABRA,       PONYTA,    TRADE_DIALOGSET_CASUAL,    "FLAME"      ; used in ROUTE_2_TRADE_HOUSE
+ELSE
 	npctrade ABRA,       MR_MIME,   TRADE_DIALOGSET_CASUAL,    "MARCEL"     ; used in ROUTE_2_TRADE_HOUSE
+ENDC
 	npctrade BUTTERFREE, BEEDRILL,  TRADE_DIALOGSET_HAPPY,     "CHIKUCHIKU" ; unused
+IF DEF(_GREEN)
+	npctrade GROWLITHE,  SEEL,      TRADE_DIALOGSET_CASUAL,    "SAILOR"     ; used in CINNABAR_LAB_FOSSIL_ROOM
+ELSE
 	npctrade PONYTA,     SEEL,      TRADE_DIALOGSET_CASUAL,    "SAILOR"     ; used in CINNABAR_LAB_FOSSIL_ROOM
+ENDC
+IF DEF(_GREEN)
+	npctrade SPEAROW,    KOFFING,   TRADE_DIALOGSET_HAPPY,     "SMOGGY"     ; used in VERMILION_TRADE_HOUSE
+ELSE
 	npctrade SPEAROW,    FARFETCHD, TRADE_DIALOGSET_HAPPY,     "DUX"        ; used in VERMILION_TRADE_HOUSE
+ENDC
+IF DEF(_GREEN)
+	npctrade SLOWBRO,    GRIMER,    TRADE_DIALOGSET_CASUAL,    "GUNK"       ; used in ROUTE_18_GATE_2F
+ELSE
 	npctrade SLOWBRO,    LICKITUNG, TRADE_DIALOGSET_CASUAL,    "MARC"       ; used in ROUTE_18_GATE_2F
+ENDC
+IF DEF(_GREEN)
+	npctrade POLIWHIRL,  RAPIDASH,  TRADE_DIALOGSET_EVOLUTION, "BLAZE"      ; used in CERULEAN_TRADE_HOUSE
+ELSE
 	npctrade POLIWHIRL,  JYNX,      TRADE_DIALOGSET_EVOLUTION, "LOLA"       ; used in CERULEAN_TRADE_HOUSE
+ENDC
 	npctrade RAICHU,     ELECTRODE, TRADE_DIALOGSET_EVOLUTION, "DORIS"      ; used in CINNABAR_LAB_TRADE_ROOM
 	npctrade VENONAT,    TANGELA,   TRADE_DIALOGSET_HAPPY,     "CRINKLES"   ; used in CINNABAR_LAB_TRADE_ROOM
 	npctrade NIDORAN_M,  NIDORAN_F, TRADE_DIALOGSET_HAPPY,     "SPOT"       ; used in UNDERGROUND_PATH_ROUTE_5
+	; Green Version trades away the lines it lacks in the wild (Ponyta,
+	; Koffing, Grimer; Tangela as in Red/Blue) instead of its own exclusives.
 	assert_table_length NUM_NPC_TRADES

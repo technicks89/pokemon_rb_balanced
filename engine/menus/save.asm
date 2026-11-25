@@ -65,6 +65,7 @@ LoadMainData:
 	ld de, wMainDataStart
 	ld bc, wMainDataEnd - wMainDataStart
 	call CopyData
+	call SanitizeModeBytes
 	ld hl, wCurMapTileset
 	set BIT_NO_PREVIOUS_MAP, [hl]
 	ld hl, sSpriteData
@@ -82,6 +83,25 @@ LoadMainData:
 
 	and a
 	jp GoodCheckSum
+
+; The mode bytes are only protected by the 8-bit save checksum, and the code uses
+; them as table indexes and team numbers: put damaged values back in range.
+SanitizeModeBytes:
+	ld a, [wDifficulty]
+	and DIFFICULTY_FLAGS_MASK
+	ld [wDifficulty], a
+	ld a, [wRivalCounterMon]
+	cp NUM_POKEMON_INDEXES + 1
+	jr c, .rivalCounterOK
+	xor a
+	ld [wRivalCounterMon], a
+.rivalCounterOK
+	ld a, [wPlayerStarter]
+	cp NUM_POKEMON_INDEXES + 1
+	ret c
+	ld a, STARTER1
+	ld [wPlayerStarter], a
+	ret
 
 LoadCurrentBoxData:
 	ld a, RAMG_SRAM_ENABLE
@@ -149,10 +169,10 @@ TryLoadSaveFileIgnoreChecksum: ; unreferenced
 
 SaveMenu:
 	farcall PrintSaveScreenText
-	ld hl, WouldYouLikeToSaveText
-	call SaveTheGame_YesOrNo
-	and a   ;|0 = Yes|1 = No|
-	ret nz
+	ld c, 10
+	call DelayFrames
+	ld c, 10
+	call DelayFrames
 	ld a, [wSaveFileStatus]
 	dec a
 	jr z, .save
@@ -164,24 +184,13 @@ SaveMenu:
 	ret nz
 .save
 	call SaveGameData
-	hlcoord 1, 13
-	lb bc, 4, 18
-	call ClearScreenArea
-	hlcoord 1, 14
-	ld de, NowSavingString
-	call PlaceString
-	ld c, 120
-	call DelayFrames
 	ld hl, GameSavedText
 	call PrintText
 	ld a, SFX_SAVE
 	call PlaySoundWaitForCurrent
 	call WaitForSoundToFinish
-	ld c, 30
+	ld c, 10
 	jp DelayFrames
-
-NowSavingString:
-	db "Now saving...@"
 
 SaveTheGame_YesOrNo:
 	call PrintText
@@ -193,9 +202,9 @@ SaveTheGame_YesOrNo:
 	ld a, [wCurrentMenuItem]
 	ret
 
-WouldYouLikeToSaveText:
-	text_far _WouldYouLikeToSaveText
-	text_end
+; WouldYouLikeToSaveText:
+; 	text_far _WouldYouLikeToSaveText
+; 	text_end
 
 GameSavedText:
 	text_far _GameSavedText

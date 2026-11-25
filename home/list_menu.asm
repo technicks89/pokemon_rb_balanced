@@ -50,7 +50,16 @@ DisplayListMenuID::
 	ld [wTopMenuItemY], a
 	ld a, 5
 	ld [wTopMenuItemX], a
+	ld a, [wTempFlag]
+	cp 1
+	ld a, 0
+	ld [wTempFlag], a
+	jr nz, .noSort
+	ld a, PAD_A | PAD_B | PAD_SELECT | PAD_START
+	jr .continue
+.noSort
 	ld a, PAD_A | PAD_B | PAD_SELECT
+.continue
 	ld [wMenuWatchedKeys], a
 	ld c, 10
 	call DelayFrames
@@ -134,6 +143,11 @@ DisplayListMenuIDLoop::
 	call GetItemPrice
 	pop hl
 	ld a, [wListMenuID]
+
+;needed to make Mateo's move deleter/relearner work
+	cp a, MOVESLISTMENU
+	jr z, .skipStoringItemName
+
 	cp ITEMLISTMENU
 	jr nz, .skipGettingQuantity
 	inc hl
@@ -142,8 +156,17 @@ DisplayListMenuIDLoop::
 .skipGettingQuantity
 	ld a, [wCurItem]
 	ld [wNameListIndex], a
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;joenote need to load the proper bank for TM/HM
+	cp HM01
 	ld a, BANK(ItemNames)
 	ld [wPredefBank], a
+	jr c, .go_get_name
+	;else it's a tm/hm
+	ld a, BANK(tmhmNames)
+	ld [wPredefBank], a
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+.go_get_name
 	call GetName
 	jr .storeChosenEntry
 .pokemonList
@@ -160,12 +183,13 @@ DisplayListMenuIDLoop::
 .storeChosenEntry ; store the menu entry that the player chose and return
 	ld de, wNameBuffer
 	call CopyToStringBuffer
+.skipStoringItemName	;skip here if skipping storing item name
 	ld a, CHOSE_MENU_ITEM
 	ld [wMenuExitMethod], a
 	ld a, [wCurrentMenuItem]
 	ld [wChosenMenuItem], a
 	xor a
-	ldh [hJoy7], a ; joypad state update flag
+	ld [hJoy7], a ; joypad state update flag
 	ld hl, wStatusFlags5
 	res BIT_NO_TEXT_DELAY, [hl]
 	jp BankswitchBack
@@ -174,6 +198,8 @@ DisplayListMenuIDLoop::
 	jp nz, ExitListMenu ; if so, exit the menu
 	bit B_PAD_SELECT, a
 	jp nz, HandleItemListSwapping ; if so, allow the player to swap menu entries
+	bit 3, a ; was the start button pressed?
+	jp nz, .sortItems ; if so, allow the player to swap menu entries
 	ld b, a
 	bit B_PAD_DOWN, b
 	ld hl, wListScrollOffset
@@ -193,6 +219,10 @@ DisplayListMenuIDLoop::
 	jp z, DisplayListMenuIDLoop
 	dec [hl]
 	jp DisplayListMenuIDLoop
+.sortItems
+	rra ; Sets the zero flag to 0 so the sorting function will happen
+	rla
+	jp BankswitchBack
 
 DisplayChooseQuantityMenu::
 ; text box dimensions/coordinates for just quantity
@@ -230,7 +260,24 @@ DisplayChooseQuantityMenu::
 	jr nz, .incrementQuantity
 	bit B_PAD_DOWN, a
 	jr nz, .decrementQuantity
+	bit B_PAD_RIGHT, a
+	jr nz, .incrementQuantityLarge
+	bit B_PAD_LEFT, a
+	jr nz, .decrementQuantityLarge
 	jr .waitForKeyPressLoop
+.incrementQuantityLarge
+	ld a, [wMaxItemQuantity]
+	ld b, a
+	ld a, [wItemQuantity]
+	add a, 10
+	cp b
+	jr nc, .maxQuantity ; if number goes grater than max, set it to max
+	ld [wItemQuantity], a
+	jr .handleNewQuantity
+.maxQuantity
+	ld a, b
+	ld [wItemQuantity], a
+	jr .handleNewQuantity
 .incrementQuantity
 	ld a, [wMaxItemQuantity]
 	inc a
@@ -244,12 +291,22 @@ DisplayChooseQuantityMenu::
 	ld a, 1
 	ld [hl], a
 	jr .handleNewQuantity
+.decrementQuantityLarge
+	ld hl, wItemQuantity
+	ld a, [hl]
+	sub 10
+	jr z, .setTo1 ; if quantity is 0, set to 1
+	jr nc, .storeNewQuantity ; if quantity goes below 1, set to 1
+.setTo1
+	ld a, 1
+	jr .storeNewQuantity
 .decrementQuantity
 	ld hl, wItemQuantity ; current quantity
 	dec [hl]
 	jr nz, .handleNewQuantity
 ; wrap to the max quantity if the player goes below 1
 	ld a, [wMaxItemQuantity]
+.storeNewQuantity
 	ld [hl], a
 .handleNewQuantity
 	hlcoord 17, 10

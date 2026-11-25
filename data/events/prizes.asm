@@ -15,6 +15,9 @@ ENDC
 IF DEF(_BLUE)
 	db NIDORINO
 ENDC
+IF DEF(_GREEN)
+	db NIDORINA
+ENDC
 	db "@"
 
 PrizeMenuMon1Cost:
@@ -25,6 +28,10 @@ ENDC
 IF DEF(_BLUE)
 	bcd2 120
 	bcd2 750
+ENDC
+IF DEF(_GREEN)
+	bcd2 150
+	bcd2 600
 ENDC
 	bcd2 1200
 	db "@"
@@ -37,6 +44,10 @@ ENDC
 IF DEF(_BLUE)
 	db PINSIR
 	db DRATINI
+ENDC
+IF DEF(_GREEN)
+	db DRATINI
+	db JYNX
 ENDC
 	db PORYGON
 	db "@"
@@ -51,6 +62,11 @@ IF DEF(_BLUE)
 	bcd2 2500
 	bcd2 4600
 	bcd2 6500
+ENDC
+IF DEF(_GREEN)
+	bcd2 2600
+	bcd2 5000
+	bcd2 8000
 ENDC
 	db "@"
 

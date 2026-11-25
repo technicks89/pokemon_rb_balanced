@@ -67,8 +67,23 @@ UpdatePlayerSprite:
 	ld a, [hl]
 	inc a
 	ld [hl], a
-	cp 4
-	jr nz, .calcImageIndex
+; if B is held to run and the joypad isn't locked (not a cutscene),
+; the player's walking animation is 25% faster
+	push bc
+	ld c, 4
+	ld b, a
+	ld a, [wJoyIgnore]
+	and a
+	jr nz, .doneSpeed
+	ldh a, [hJoyHeld]
+	and PAD_B
+	jr z, .doneSpeed
+	ld c, 3
+.doneSpeed
+	ld a, b
+	cp c
+	pop bc
+	jr c, .calcImageIndex ; prevents the inter-frame counter from increasing forever
 	xor a
 	ld [hl], a
 	inc hl

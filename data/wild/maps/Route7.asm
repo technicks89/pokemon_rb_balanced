@@ -1,27 +1,38 @@
 Route7WildMons:
 	def_grass_wildmons 15 ; encounter rate
-	db 19, PIDGEY
 IF DEF(_RED)
-	db 19, ODDISH
-	db 17, MANKEY
-	db 22, ODDISH
-	db 22, PIDGEY
-	db 18, MANKEY
-	db 18, GROWLITHE
 	db 20, GROWLITHE
-	db 19, MANKEY
-	db 20, MANKEY
-ENDC
-IF DEF(_BLUE)
-	db 19, BELLSPROUT
-	db 17, MEOWTH
-	db 22, BELLSPROUT
 	db 22, PIDGEY
-	db 18, MEOWTH
-	db 18, VULPIX
+	db 20, RATTATA
+	db 22, KOFFING
+	db 23, KOFFING
+	db 24, PIDGEOTTO
+	db 26, ABRA
+	db 19, JIGGLYPUFF
+	db 24, JIGGLYPUFF
+	db 30, JIGGLYPUFF
+ELIF DEF(_BLUE)
 	db 20, VULPIX
-	db 19, MEOWTH
-	db 20, MEOWTH
+	db 22, PIDGEY
+	db 20, RATTATA
+	db 22, KOFFING
+	db 23, KOFFING
+	db 24, PIDGEOTTO
+	db 26, ABRA
+	db 19, JIGGLYPUFF
+	db 24, JIGGLYPUFF
+	db 30, JIGGLYPUFF
+ELSE
+	db 20, VULPIX
+	db 22, PIDGEY
+	db 20, RATTATA
+	db 22, EKANS
+	db 23, EKANS
+	db 24, PIDGEOTTO
+	db 26, ABRA
+	db 19, JIGGLYPUFF
+	db 24, JIGGLYPUFF
+	db 30, JIGGLYPUFF
 ENDC
 	end_grass_wildmons
 

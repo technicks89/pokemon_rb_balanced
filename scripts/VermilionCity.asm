@@ -1,4 +1,10 @@
 VermilionCity_Script:
+	; Reset the cans
+	ResetEvent EVENT_1ST_LOCK_OPENED
+	call Random
+	and $e
+	ld [wFirstLockTrashCanIndex], a
+
 	call EnableAutoTextBoxDrawing
 	ld hl, wCurrentMapScriptFlags
 	bit BIT_CUR_MAP_LOADED_2, [hl]
@@ -37,6 +43,7 @@ VermilionCity_ScriptPointers:
 	dw_const VermilionCityPlayerExitShipScript,      SCRIPT_VERMILIONCITY_PLAYER_EXIT_SHIP
 	dw_const VermilionCityPlayerMovingUp2Script,     SCRIPT_VERMILIONCITY_PLAYER_MOVING_UP2
 	dw_const VermilionCityPlayerAllowedToPassScript, SCRIPT_VERMILIONCITY_PLAYER_ALLOWED_TO_PASS
+	dw_const VermilionCityJennyPostBattleScript,     SCRIPT_VERMILIONCITY_JENNY_POST_BATTLE
 
 VermilionCityDefaultScript:
 	ld a, [wSpritePlayerStateData1FacingDirection]
@@ -59,7 +66,7 @@ VermilionCityDefaultScript:
 	and a
 	ret nz
 .ship_departed
-	ld a, PAD_UP
+	ld a, PAD_UP | PAD_B
 	ld [wSimulatedJoypadStatesEnd], a
 	ld a, $1
 	ld [wSimulatedJoypadStatesIndex], a
@@ -122,6 +129,7 @@ VermilionCity_TextPointers:
 	dw_const VermilionCityGambler2Text,           TEXT_VERMILIONCITY_GAMBLER2
 	dw_const VermilionCityMachopText,             TEXT_VERMILIONCITY_MACHOP
 	dw_const VermilionCitySailor2Text,            TEXT_VERMILIONCITY_SAILOR2
+	dw_const VermilionCityOfficerJennyText,       TEXT_VERMILIONCITY_OFFICER_JENNY
 	dw_const VermilionCitySignText,               TEXT_VERMILIONCITY_SIGN
 	dw_const VermilionCityNoticeSignText,         TEXT_VERMILIONCITY_NOTICE_SIGN
 	dw_const MartSignText,                        TEXT_VERMILIONCITY_MART_SIGN
@@ -129,6 +137,73 @@ VermilionCity_TextPointers:
 	dw_const VermilionCityPokemonFanClubSignText, TEXT_VERMILIONCITY_POKEMON_FAN_CLUB_SIGN
 	dw_const VermilionCityGymSignText,            TEXT_VERMILIONCITY_GYM_SIGN
 	dw_const VermilionCityHarborSignText,         TEXT_VERMILIONCITY_HARBOR_SIGN
+	dw_const VermilionCityJennyPostBattleText,    TEXT_VERMILION_CITY_JENNY_POST_BATTLE
+
+; Officer Jenny: a post-game battle once the player is CHAMPION (repeatable)
+VermilionCityOfficerJennyText:
+	text_asm
+	ld a, [wGameStage] ; has the player beaten the game?
+	and a
+	jr nz, .postGame
+	ld hl, .BeforeChampionText
+	call PrintText
+	jp TextScriptEnd
+.postGame
+	ld hl, .BattleText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	jr nz, .refused
+	ld hl, .AcceptedText
+	call PrintText
+	call Delay3
+	ld a, OPP_JENNY
+	ld [wCurOpponent], a
+	ld a, 1
+	ld [wTrainerNo], a
+	ld a, SCRIPT_VERMILIONCITY_JENNY_POST_BATTLE
+	ld [wVermilionCityCurScript], a
+	ld [wCurMapScript], a
+	jp TextScriptEnd
+.refused
+	ld hl, .RefusedText
+	call PrintText
+	jp TextScriptEnd
+
+.BeforeChampionText:
+	text_far _OfficerJennyBeforeChampionText
+	text_end
+
+.BattleText:
+	text_far _JennyBattleText
+	text_end
+
+.AcceptedText:
+	text_far _JennyAcceptedText
+	text_end
+
+.RefusedText:
+	text_far _JennyRefusedText
+	text_end
+
+VermilionCityJennyPostBattleScript:
+	ld a, [wIsInBattle]
+	inc a
+	jr z, .skip ; the player lost
+	ld a, TEXT_VERMILION_CITY_JENNY_POST_BATTLE
+	ldh [hTextID], a
+	call DisplayTextID
+	SetEvent EVENT_BEAT_JENNY
+.skip
+	ld a, SCRIPT_VERMILIONCITY_DEFAULT
+	ld [wVermilionCityCurScript], a
+	ld [wCurMapScript], a
+	ret
+
+VermilionCityJennyPostBattleText:
+	text_far _JennyAfterBattleText
+	text_end
 
 VermilionCityBeautyText:
 	text_far _VermilionCityBeautyText

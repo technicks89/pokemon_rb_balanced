@@ -1,20 +1,28 @@
 CeruleanCaveB1FWildMons:
 	def_grass_wildmons 25 ; encounter rate
-	db 55, RHYDON
-	db 55, MAROWAK
-	db 55, ELECTRODE
-	db 64, CHANSEY
-	db 64, PARASECT
-	db 64, RAICHU
 IF DEF(_RED)
-	db 57, ARBOK
-ENDC
-IF DEF(_BLUE)
-	db 57, SANDSLASH
-ENDC
-	db 65, DITTO
+	db 64, HYPNO
+	db 63, GOLDUCK
+	db 62, GOLBAT
+	db 61, ARBOK
+	db 65, PARASECT
+	db 60, SLOWBRO
+	db 64, KADABRA
 	db 63, DITTO
-	db 67, DITTO
+	db 64, DITTO
+	db 65, KADABRA
+ELSE
+	db 64, HYPNO
+	db 63, GOLDUCK
+	db 62, GOLBAT
+	db 61, SANDSLASH
+	db 65, PARASECT
+	db 60, SLOWBRO
+	db 64, KADABRA
+	db 63, DITTO
+	db 64, DITTO
+	db 65, KADABRA
+ENDC
 	end_grass_wildmons
 
 	def_water_wildmons 0 ; encounter rate

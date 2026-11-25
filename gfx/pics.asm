@@ -263,8 +263,6 @@ PidgeotPicBack::       INCBIN "gfx/pokemon/back/pidgeotb.pic"
 StarmiePicFront::      INCBIN "gfx/pokemon/front/starmie.pic"
 StarmiePicBack::       INCBIN "gfx/pokemon/back/starmieb.pic"
 
-RedPicBack::           INCBIN "gfx/player/redb.pic"
-OldManPicBack::        INCBIN "gfx/battle/oldmanb.pic"
 
 
 SECTION "Pics 5", ROMX
@@ -373,3 +371,19 @@ LoreleiPic::       INCBIN "gfx/trainers/lorelei.pic"
 ChannelerPic::     INCBIN "gfx/trainers/channeler.pic"
 AgathaPic::        INCBIN "gfx/trainers/agatha.pic"
 LancePic::         INCBIN "gfx/trainers/lance.pic"
+
+
+SECTION "Trainer Pics 2", ROMX
+
+PKMNTrainerMPic:: INCBIN "gfx/trainers/chris.pic"
+PKMNTrainerFPic:: INCBIN "gfx/trainers/kris.pic"
+JaninePic::       INCBIN "gfx/trainers/janine.pic"
+JoyPic::          INCBIN "gfx/trainers/joy.pic"
+JennyPic::        INCBIN "gfx/trainers/jenny.pic"
+
+
+SECTION "Player Back Pics", ROMX
+
+RedPicBack::           INCBIN "gfx/player/redb.pic"
+GreenPicBack::         INCBIN "gfx/player/greenb.pic"
+OldManPicBack::        INCBIN "gfx/battle/oldmanb.pic"

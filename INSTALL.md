@@ -145,11 +145,13 @@ git clone https://github.com/pret/pokered
 cd pokered
 ```
 
-To build **pokered.gbc** and **pokeblue.gbc**:
+To build **pokered.gbc**, **pokeblue.gbc** and **pokegreen.gbc** (Red, Blue and Green Balanced):
 
 ```bash
-make
+make red blue green
 ```
+
+Or build one version with `make red`, `make blue` or `make green`. Plain `make` also builds the debug ROM.
 
 ### Build with a local rgbds version
 

@@ -398,6 +398,9 @@ ENDC
 IF DEF(_BLUE)
 	INCBIN "gfx/slots/blue_slots_2.2bpp"
 ENDC
+IF DEF(_GREEN)
+	INCBIN "gfx/slots/green_slots_2.2bpp"
+ENDC
 SlotMachineTiles2End:
 
 MoveAnimation:
@@ -1846,9 +1849,7 @@ _AnimationSlideMonOff:
 .EnemyNextTile
 	ld a, [hl]
 	sub 7
-; This has the same problem as above, but it has no visible effect because
-; the lower right tile is in the first column to slide off the screen.
-	cp $30
+	cp $31
 	ret c
 	ld a, ' '
 	ret

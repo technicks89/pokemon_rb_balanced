@@ -1,15 +1,28 @@
 CeruleanCave2FWildMons:
 	def_grass_wildmons 15 ; encounter rate
-	db 51, DODRIO
-	db 51, VENOMOTH
-	db 51, KADABRA
-	db 52, RHYDON
-	db 52, MAROWAK
-	db 52, ELECTRODE
-	db 56, CHANSEY
-	db 54, WIGGLYTUFF
-	db 55, DITTO
+IF DEF(_RED)
+	db 64, GRAVELER
+	db 63, ARBOK
+	db 62, WIGGLYTUFF
+	db 61, MAROWAK
+	db 65, DODRIO
 	db 60, DITTO
+	db 64, MAGNETON
+	db 63, CHANSEY
+	db 64, MAGNETON
+	db 65, RAICHU
+ELSE
+	db 64, GRAVELER
+	db 63, SANDSLASH
+	db 62, WIGGLYTUFF
+	db 61, MAROWAK
+	db 65, DODRIO
+	db 60, DITTO
+	db 64, MAGNETON
+	db 63, CHANSEY
+	db 64, MAGNETON
+	db 65, RAICHU
+ENDC
 	end_grass_wildmons
 
 	def_water_wildmons 0 ; encounter rate

@@ -64,7 +64,7 @@ Route16Gate1FGuardScript:
 	call DisplayTextID
 	ld a, $1
 	ld [wSimulatedJoypadStatesIndex], a
-	ld a, PAD_RIGHT
+	ld a, PAD_RIGHT | PAD_B
 	ld [wSimulatedJoypadStatesEnd], a
 	call StartSimulatingJoypadStates
 	ld a, SCRIPT_ROUTE16GATE1F_PLAYER_MOVING_RIGHT

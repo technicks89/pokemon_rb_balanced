@@ -171,7 +171,7 @@ OaksLabPlayerDontGoAwayScript:
 	call DisplayTextID
 	ld a, $1
 	ld [wSimulatedJoypadStatesIndex], a
-	ld a, PAD_UP
+	ld a, PAD_UP | PAD_B
 	ld [wSimulatedJoypadStatesEnd], a
 	call StartSimulatingJoypadStates
 	ld a, PLAYER_DIR_UP
@@ -321,6 +321,12 @@ OaksLabRivalChoosesStarterScript:
 	call Delay3
 	ld a, [wRivalStarterTemp]
 	ld [wRivalStarter], a
+	ld b, a
+	ld a, [wRivalCounterMon] ; Pick Starter mode: his counter, if any
+	and a
+	jr nz, .gotRivalMon
+	ld a, b
+.gotRivalMon
 	ld [wCurPartySpecies], a
 	ld [wNamedObjectIndex], a
 	call GetMonName
@@ -830,6 +836,8 @@ OaksLabSelectedPokeBallScript:
 	ld [wSpriteIndex], a
 	CheckEvent EVENT_GOT_STARTER
 	jp nz, OaksLabLastMonScript
+	test_pick_starter
+	call nz, OaksLabPickStarterBallScript
 	CheckEventReuseA EVENT_OAK_ASKED_TO_CHOOSE_MON
 	jr nz, OaksLabShowPokeBallPokemonScript
 	ld hl, OaksLabThoseArePokeBallsText
@@ -853,6 +861,8 @@ OaksLabShowPokeBallPokemonScript:
 	ldh [hSpriteDataOffset], a
 	call GetPointerWithinSpriteStateData1
 	ld [hl], SPRITE_FACING_RIGHT
+	test_pick_starter
+	jr nz, OaksLabYouWantPickedMonText ; the picker already showed its data
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
 	predef StarterDex
@@ -867,6 +877,42 @@ OaksLabShowPokeBallPokemonScript:
 	cp OAKSLAB_SQUIRTLE_POKE_BALL
 	jr z, OaksLabYouWantSquirtleText
 	jr OaksLabYouWantBulbasaurText
+
+; Pick Starter mode: every Poké Ball holds the Pokémon picked in the intro.
+; The rival takes the ball of the starter whose teams he uses (see
+; PickStarterSetRivalStarter), or the usual one if that's the player's ball.
+OaksLabPickStarterBallScript:
+	callfar PickStarterSetRivalStarter
+	ld a, [wRivalStarter]
+	ld [wRivalStarterTemp], a
+	ld c, OAKSLAB_CHARMANDER_POKE_BALL
+	cp STARTER1
+	jr z, .gotBall
+	ld c, OAKSLAB_SQUIRTLE_POKE_BALL
+	cp STARTER2
+	jr z, .gotBall
+	ld c, OAKSLAB_BULBASAUR_POKE_BALL
+.gotBall
+	ld a, [wSpriteIndex]
+	cp c
+	jr z, .keepUsualBall
+	ld a, c
+	ld [wRivalStarterBallSpriteIndex], a
+.keepUsualBall
+	ld a, [wPlayerStarter]
+	ld [wCurPartySpecies], a
+	ld [wPokedexNum], a
+	ret
+
+OaksLabYouWantPickedMonText:
+	ld a, [wCurPartySpecies]
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	ld hl, .Text
+	jr OaksLabMonChoiceMenu
+.Text:
+	text_far _OaksLabPickStarterText
+	text_end
 
 OaksLabYouWantCharmanderText:
 	ld hl, .Text
@@ -980,6 +1026,25 @@ OaksLabOak1Text:
 	ld a, $1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
 	predef DisplayDexRating
+	CheckEvent EVENT_BEAT_POKEMONMANSION2F_OAK
+	jp nz, .done
+	call OaksLab_PokedexCount
+	cp NUM_POKEMON - 1 ; discount Mew
+	jr nc, .completed
+	jp .done
+.completed
+	ld hl, CompletedDexText
+	call PrintText
+	call GBFadeOutToBlack
+	ld a, TOGGLE_OAKS_LAB_OAK_1
+	ld [wToggleableObjectIndex], a
+	predef HideObject
+	ld a, TOGGLE_POKEMON_MANSION_2F_OAK
+	ld [wToggleableObjectIndex], a
+	predef ShowObject
+	call UpdateSprites
+	call Delay3
+	call GBFadeInFromBlack
 	jp .done
 .check_for_poke_balls
 	ld b, POKE_BALL
@@ -1068,6 +1133,13 @@ OaksLabOak1Text:
 .HowIsYourPokedexComingText:
 	text_far _OaksLabOak1HowIsYourPokedexComingText
 	text_end
+
+OaksLab_PokedexCount:
+	ld hl, wPokedexOwned
+	ld b, wPokedexOwnedEnd - wPokedexOwned
+	call CountSetBits
+	ld a, [wNumSetBits]
+	ret
 
 OaksLabPokedexText:
 	text_asm
@@ -1166,12 +1238,30 @@ OaksLabRivalReceivedMonText:
 
 OaksLabRivalIllTakeYouOnText:
 	text_asm
+	test_pick_starter
+	jr z, .noComment
+; Pick Starter mode: the rival comments on the player's starter
+	ld hl, .WaitText
+	call PrintText
+	callfar PickStarterRivalComment
+	ld hl, .ComeOnText
+	call PrintText
+	jp TextScriptEnd
+.noComment
 	ld hl, .Text
 	call PrintText
 	jp TextScriptEnd
 
 .Text:
 	text_far _OaksLabRivalIllTakeYouOnText
+	text_end
+
+.WaitText:
+	text_far _OaksLabRivalWaitText
+	text_end
+
+.ComeOnText:
+	text_far _OaksLabRivalComeOnText
 	text_end
 
 OaksLabRivalIPickedTheWrongPokemonText:
@@ -1219,6 +1309,10 @@ OaksLabOakThatWasMyDreamText:
 
 OaksLabRivalLeaveItAllToMeText:
 	text_far _OaksLabRivalLeaveItAllToMeText
+	text_end
+
+CompletedDexText:
+	text_far _CompletedDexText
 	text_end
 
 OaksLabScientistText:

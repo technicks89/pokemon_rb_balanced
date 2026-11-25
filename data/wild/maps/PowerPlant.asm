@@ -1,20 +1,38 @@
 PowerPlantWildMons:
 	def_grass_wildmons 10 ; encounter rate
-	db 21, VOLTORB
-	db 21, MAGNEMITE
-	db 20, PIKACHU
-	db 24, PIKACHU
-	db 23, MAGNEMITE
-	db 23, VOLTORB
-	db 32, MAGNETON
-	db 35, MAGNETON
 IF DEF(_RED)
-	db 33, ELECTABUZZ
-	db 36, ELECTABUZZ
-ENDC
-IF DEF(_BLUE)
+	db 30, MAGNEMITE
+	db 33, MAGNETON
+	db 35, MAGNETON
+	db 33, VOLTORB
+	db 37, ELECTRODE
+	db 33, GRIMER
+	db 37, MUK
+	db 38, ELECTABUZZ
+	db 39, ELECTABUZZ
 	db 33, RAICHU
-	db 36, RAICHU
+ELIF DEF(_BLUE)
+	db 30, MAGNEMITE
+	db 33, MAGNETON
+	db 35, MAGNETON
+	db 33, VOLTORB
+	db 37, ELECTRODE
+	db 33, GRIMER
+	db 37, MUK
+	db 38, MAGMAR
+	db 39, MAGMAR
+	db 33, RAICHU
+ELSE
+	db 30, MAGNEMITE
+	db 33, MAGNETON
+	db 35, MAGNETON
+	db 33, VOLTORB
+	db 37, ELECTRODE
+	db 33, EKANS
+	db 37, ARBOK
+	db 38, ELECTABUZZ
+	db 39, ELECTABUZZ
+	db 33, RAICHU
 ENDC
 	end_grass_wildmons
 

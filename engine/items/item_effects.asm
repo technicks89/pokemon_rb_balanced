@@ -64,7 +64,7 @@ ItemUsePtrTable:
 	dw UnusableItem      ; BIKE_VOUCHER
 	dw ItemUseXAccuracy  ; X_ACCURACY
 	dw ItemUseEvoStone   ; LEAF_STONE
-	dw ItemUseCardKey    ; CARD_KEY
+	dw UnusableItem      ; CARD_KEY
 	dw UnusableItem      ; NUGGET
 	dw UnusableItem      ; ITEM_32
 	dw ItemUsePokeDoll   ; POKE_DOLL
@@ -250,14 +250,18 @@ ItemUseBall:
 	ldh [hMultiplier], a
 	call Multiply
 
-; Determine BallFactor. It's 8 for Great Balls and 12 for the others.
+; Determine BallFactor. It's 12 for Poké Balls, 8 for Great Balls and 5 for
+; Ultra and Safari Balls (vanilla gives Ultra Balls 12, worse than Great Balls).
 	ld a, [wCurItem]
+	ld b, 12
+	cp POKE_BALL
+	jr z, .gotBallFactor
+	ld b, 8
 	cp GREAT_BALL
-	ld a, 12
-	jr nz, .skip1
-	ld a, 8
-
-.skip1
+	jr z, .gotBallFactor
+	ld b, 5
+.gotBallFactor
+	ld a, b
 ; Note that the results of all division operations are floored.
 
 ; Calculate (MaxHP * 255) / BallFactor.
@@ -474,8 +478,6 @@ ItemUseBall:
 	ld hl, wEnemyBattleStatus3
 	bit TRANSFORMED, [hl]
 	jr z, .notTransformed
-	ld a, DITTO
-	ld [wEnemyMonSpecies2], a
 	jr .skip6
 
 .notTransformed
@@ -543,6 +545,8 @@ ItemUseBall:
 	call ClearSprites
 	ld a, [wEnemyMonSpecies]
 	ld [wPokedexNum], a
+	ld a, 0
+	ld [wMoveListCounter], a
 	predef ShowPokedexData
 
 .skipShowingPokedexData
@@ -564,6 +568,7 @@ ItemUseBall:
 	ld hl, ItemUseBallText08
 .printTransferredToPCText
 	call PrintText
+	call .boxCheck
 	jr .done
 
 .oldManCaughtMon
@@ -583,6 +588,17 @@ ItemUseBall:
 	inc a
 	ld [wItemQuantity], a
 	jp RemoveItemFromInventory
+
+.boxCheck
+	ld a, [wBoxCount] ; is box full?
+	cp MONS_PER_BOX
+	ret nz
+	ld hl, BoxFullReminderTXT
+	jp PrintText
+
+BoxFullReminderTXT:
+	text_far _BoxIsFullReminderText
+	text_end
 
 ItemUseBallText00:
 ;"It dodged the thrown ball!"
@@ -1315,6 +1331,16 @@ ItemUseMedicine:
 	ld hl, VitaminStatRoseText
 	call PrintText
 	jp RemoveUsedItem
+
+.atLevelCap
+	ld a, b
+	cp MAX_LEVEL
+	jr nc, .vitaminNoEffect ; the normal maximum level
+	pop hl
+	ld hl, LevelCapReachedText ; the Hard mode cap for the player's badges
+	call PrintText
+	jp GBPalWhiteOut
+
 .vitaminNoEffect
 	pop hl
 	ld hl, VitaminNoEffectText
@@ -1333,9 +1359,16 @@ ItemUseMedicine:
 	push hl
 	ld bc, MON_LEVEL
 	add hl, bc ; hl now points to level
+	push hl
+	push de
+	farcall GetHardLevelCap ; e = the level cap (MAX_LEVEL unless Hard rules)
+	ld b, e
+	pop de
+
+	pop hl
 	ld a, [hl] ; a = level
-	cp MAX_LEVEL
-	jr z, .vitaminNoEffect ; can't raise level above 100
+	cp b ; MAX_LEVEL on normal mode, level cap on hard mode
+	jr nc, .atLevelCap ; can't raise level to or above the cap (a mon over the cap stays put)
 	inc a
 	ld [hl], a ; store incremented level
 	ld [wCurEnemyLevel], a
@@ -1423,6 +1456,10 @@ VitaminStatRoseText:
 
 VitaminNoEffectText:
 	text_far _VitaminNoEffectText
+	text_end
+
+LevelCapReachedText:
+	text_far _LevelCapReachedText
 	text_end
 
 INCLUDE "data/battle/stat_names.asm"
@@ -1531,8 +1568,12 @@ INCLUDE "data/tilesets/escape_rope_tilesets.asm"
 
 ItemUseRepel:
 	ld b, 100
+	ld a, REPEL
+	ld [wRepelType], a
 
 ItemUseRepelCommon:
+	ld a, b
+	ld [wRepelTypeSteps], a
 	ld a, [wIsInBattle]
 	and a
 	jp nz, ItemUseNotTime
@@ -1621,10 +1662,14 @@ ItemUseGuardSpec:
 
 ItemUseSuperRepel:
 	ld b, 200
+	ld a, SUPER_REPEL
+	ld [wRepelType], a
 	jp ItemUseRepelCommon
 
 ItemUseMaxRepel:
 	ld b, 250
+	ld a, MAX_REPEL
+	ld [wRepelType], a
 	jp ItemUseRepelCommon
 
 ItemUseDireHit:
@@ -1826,9 +1871,30 @@ CoinCaseNumCoinsText:
 ItemUseOldRod:
 	call FishingInit
 	jp c, ItemUseNotTime
-	lb bc, 5, MAGIKARP
-	ld a, $1 ; set bite
+.RandomLoop
+	call Random
+	srl a
+	jr c, .SetBite
+	and %11
+	cp 2
+	jr nc, .RandomLoop
+	; choose which monster appears
+	ld hl, OldRodMons
+	add a
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld b, [hl]
+	inc hl
+	ld c, [hl]
+	and a
+.SetBite
+	ld a, 0
+	rla
+	xor 1
 	jr RodResponse
+
+INCLUDE "data/wild/old_rod.asm"
 
 ItemUseGoodRod:
 	call FishingInit
@@ -1861,13 +1927,28 @@ INCLUDE "data/wild/good_rod.asm"
 ItemUseSuperRod:
 	call FishingInit
 	jp c, ItemUseNotTime
-	call ReadSuperRodData
-	ld a, e
+	callfar ReadSuperRodData
+	ld c, e
+	ld b, d
+	ld a, $2
+	ld [wRodResponse], a
+	ld a, c
+	and a ; are there fish in the map?
+	jr z, DoNotGenerateFishingEncounter ; if not, do not generate an encounter
+	ld a, $1
+	ld [wRodResponse], a
+	call Random
+	and $1
+	jr nz, RodResponse
+	xor a
+	ld [wRodResponse], a
+	jr DoNotGenerateFishingEncounter
+
 RodResponse:
 	ld [wRodResponse], a
 
 	dec a ; is there a bite?
-	jr nz, .next
+	jr nz, DoNotGenerateFishingEncounter
 	; if yes, store level and species data
 	ld a, 1
 	ld [wMoveMissed], a
@@ -1876,7 +1957,7 @@ RodResponse:
 	ld a, c ; species
 	ld [wCurOpponent], a
 
-.next
+DoNotGenerateFishingEncounter:
 	ld hl, wWalkBikeSurfState
 	ld a, [hl] ; store the value in a
 	push af
@@ -2042,7 +2123,6 @@ ItemUsePPRestore:
 	jr nz, .afterRestoringPP
 	jp .noEffect
 ; unsets zero flag if PP was restored, sets zero flag if not
-; however, this is bugged for Max Ethers and Max Elixirs (see below)
 .restorePP
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -2077,10 +2157,7 @@ ItemUsePPRestore:
 	ret
 .fullyRestorePP
 	ld a, [hl] ; move PP
-; Bug: This code doesn't mask out the upper two bits, which are used to count
-; how many PP Ups have been used on the move.
-; So, Max Ethers and Max Elixirs will not be detected as having no effect on
-; a move with full PP if the move has had any PP Ups used on it.
+	and %00111111 ; lower 6 bits store current PP
 	cp b ; does current PP equal max PP?
 	ret z
 	jr .storeNewAmount
@@ -2852,52 +2929,6 @@ IsNextTileShoreOrWater:
 
 INCLUDE "data/tilesets/water_tilesets.asm"
 
-ReadSuperRodData:
-; return e = 2 if no fish on this map
-; return e = 1 if a bite, bc = level,species
-; return e = 0 if no bite
-	ld a, [wCurMap]
-	ld de, 3 ; each fishing group is three bytes wide
-	ld hl, SuperRodData
-	call IsInArray
-	jr c, .ReadFishingGroup
-	ld e, $2 ; $2 if no fishing groups found
-	ret
-
-.ReadFishingGroup
-; hl points to the fishing group entry in the index
-	inc hl ; skip map id
-
-	; read fishing group address
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-
-	ld b, [hl] ; how many mons in group
-	inc hl ; point to data
-	ld e, $0 ; no bite yet
-
-.RandomLoop
-	call Random
-	srl a
-	ret c ; 50% chance of no battle
-
-	and %11 ; 2-bit random number
-	cp b
-	jr nc, .RandomLoop ; if a is greater than the number of mons, regenerate
-
-	; get the mon
-	add a
-	ld c, a
-	ld b, $0
-	add hl, bc
-	ld b, [hl] ; level
-	inc hl
-	ld c, [hl] ; species
-	ld e, $1 ; $1 if there's a bite
-	ret
-
-INCLUDE "data/wild/super_rod.asm"
 
 ; reloads map view and processes sprite data
 ; for items that cause the overworld to be displayed
@@ -2932,6 +2963,8 @@ FindWildLocationsOfMon:
 	inc c
 	jr .loop
 .done
+	farcall CheckMapForFishingMon ; fishing
+	call AddStaticEncounters
 	ld a, $ff ; list terminator
 	ld [de], a
 	ret
@@ -2953,3 +2986,72 @@ CheckMapForMon:
 	jr nz, .loop
 	dec hl
 	ret
+
+AddStaticEncounters: ; adds gift, static, trade and Game Corner locations
+	ld a, [wPokedexNum]
+	ld b, a
+	ld hl, StaticEncounterLocations
+.loop
+	ld a, [hli]
+	cp -1
+	ret z
+	cp b
+	ld a, [hli]
+	jr nz, .loop
+	ld [de], a
+	inc de
+	jr .loop
+
+StaticEncounterLocations:
+	; gifts and static encounters
+	db MAGIKARP,   ROUTE_4             ; salesman in the Mt. Moon POKéMON CENTER
+	db EEVEE,      CELADON_CITY
+	db LAPRAS,     SAFFRON_CITY        ; SILPH CO. 7F
+	db HITMONLEE,  SAFFRON_CITY        ; FIGHTING DOJO
+	db HITMONCHAN, SAFFRON_CITY
+	db OMANYTE,    MT_MOON_B2F
+	db OMANYTE,    FUCHSIA_CITY        ; the fossil you didn't choose
+	db KABUTO,     MT_MOON_B2F
+	db KABUTO,     FUCHSIA_CITY
+	db AERODACTYL, PEWTER_CITY
+	db SNORLAX,    ROUTE_12
+	db SNORLAX,    ROUTE_16
+	db VOLTORB,    POWER_PLANT
+	db ELECTRODE,  POWER_PLANT
+	db ARTICUNO,   SEAFOAM_ISLANDS_B4F
+	db ZAPDOS,     POWER_PLANT
+	db MOLTRES,    VICTORY_ROAD_2F
+	db MEWTWO,     CERULEAN_CAVE_B1F
+	; in-game trades (see data/events/trades.asm)
+	db NIDORINA,   ROUTE_11
+	db SEEL,       CINNABAR_ISLAND
+	db ELECTRODE,  CINNABAR_ISLAND
+	db TANGELA,    CINNABAR_ISLAND
+	db NIDORAN_F,  ROUTE_5
+IF DEF(_GREEN)
+	db PONYTA,     ROUTE_2
+	db KOFFING,    VERMILION_CITY
+	db GRIMER,     ROUTE_18
+	db RAPIDASH,   CERULEAN_CITY
+ELSE
+	db MR_MIME,    ROUTE_2
+	db FARFETCHD,  VERMILION_CITY
+	db LICKITUNG,  ROUTE_18
+	db JYNX,       CERULEAN_CITY
+ENDC
+	; Game Corner prizes (see data/events/prizes.asm)
+	db ABRA,       CELADON_CITY
+	db CLEFAIRY,   CELADON_CITY
+	db DRATINI,    CELADON_CITY
+	db PORYGON,    CELADON_CITY
+IF DEF(_RED)
+	db NIDORINA,   CELADON_CITY
+	db SCYTHER,    CELADON_CITY
+ELIF DEF(_BLUE)
+	db NIDORINO,   CELADON_CITY
+	db PINSIR,     CELADON_CITY
+ELSE
+	db NIDORINA,   CELADON_CITY
+	db JYNX,       CELADON_CITY
+ENDC
+	db -1 ; end

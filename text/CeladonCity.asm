@@ -48,13 +48,10 @@ _CeladonCityGramps3ReceivedTM41Text::
 
 _CeladonCityGramps3TM41ExplanationText::
 	text "TM41 teaches"
-	line "SOFTBOILED!"
+	line "SHADOW BALL!"
 
-	para "Only one #MON"
-	line "can use it!"
-
-	para "That #MON is"
-	line "CHANSEY!"
+	para "It's a spooky"
+	line "GHOST-type move!"
 	done
 
 _CeladonCityGramps3TM41NoRoomText::
@@ -132,9 +129,9 @@ _CeladonCityTrainerTips2Text::
 
 	para "GUARD SPEC."
 	line "protects #MON"
-	cont "against SPECIAL"
-	cont "attacks such as"
-	cont "fire and water!"
+	cont "from status-"
+	cont "reduction moves"
+	cont "during battle."
 
 	para "Get your items at"
 	line "CELADON DEPT."

@@ -170,7 +170,10 @@
 	const SUPER_FANG   ; a2
 	const SLASH        ; a3
 	const SUBSTITUTE   ; a4
-	const STRUGGLE     ; a5
+	const SHADOW_BALL  ; a5
+	const DRACO_METEOR ; a6
+	const DRAGON_CLAW  ; a7
+	const STRUGGLE     ; a8
 DEF NUM_ATTACKS EQU const_value - 1
 
 DEF CANNOT_MOVE EQU $ff

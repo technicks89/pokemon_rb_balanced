@@ -1,5 +1,17 @@
 CreditsMons:
 ; one entry per CRED_TEXT_MON or CRED_TEXT_FADE_MON in CreditsOrder
+	db PIKACHU
+	db EEVEE
+	db SNORLAX
+	db LAPRAS
+	db DRAGONITE
+	db GENGAR
+	db ALAKAZAM
+	db MACHAMP
+	db ARCANINE
+	db KABUTOPS
+	db AERODACTYL
+	db MEW
 	db VENUSAUR
 	db ARBOK
 	db RHYHORN

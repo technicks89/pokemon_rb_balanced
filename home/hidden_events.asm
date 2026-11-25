@@ -15,6 +15,8 @@ CheckForHiddenEventOrBookshelfOrCardKeyDoor::
 	ldh a, [hDidntFindAnyHiddenEvent]
 	and a
 	jr nz, .hiddenEventNotFound
+	xor a
+	ldh [hItemAlreadyFound], a
 	ld a, [wHiddenEventFunctionRomBank]
 	ld [rROMB], a
 	ldh [hLoadedROMBank], a
@@ -25,6 +27,7 @@ CheckForHiddenEventOrBookshelfOrCardKeyDoor::
 	xor a
 	jr .done
 .hiddenEventNotFound
+	predef GetTileAndCoordsInFrontOfPlayer
 	farcall PrintBookshelfText
 	ldh a, [hInteractedWithBookshelf]
 	and a

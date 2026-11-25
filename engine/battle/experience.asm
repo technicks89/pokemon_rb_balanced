@@ -3,6 +3,12 @@ GainExperience:
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
 	call DivideExpDataByNumMonsGainingExp
+	ld a, [wBoostExpByExpAll] ;load in a if the EXP All is being used
+	ld hl, WithExpAllText ; this is preparing the text to show
+	and a ;check wBoostExpByExpAll value
+	jr z, .skipExpAll ; if wBoostExpByExpAll is zero, we are not using it, so we don't show anything and keep going on
+	call PrintText ; if the code reaches this point it means we have the Exp.All, so show the message
+.skipExpAll
 	ld hl, wPartyMon1
 	xor a
 	ld [wWhichPokemon], a
@@ -116,7 +122,40 @@ GainExperience:
 	ld a, [hl]
 	ld [wCurSpecies], a
 	call GetMonHeader
-	ld d, MAX_LEVEL
+	call GetHardLevelCap ; e = the level cap (MAX_LEVEL unless Hard rules)
+	ld d, e
+; a mon already above the level cap (traded, gifted or caught over the cap) gains
+; no exp, so the clamp below doesn't pull its exp and level down
+	pop hl ; hl = LSB of exp
+	push hl
+	ld bc, MON_LEVEL - (MON_EXP + 2)
+	add hl, bc
+	ld a, [hl] ; current level
+	cp d
+	pop hl
+	jr c, .belowLevelCap
+	jr z, .belowLevelCap
+	push de
+	ld a, [wExpAmountGained + 1]
+	ld b, a
+	ld a, [hl]
+	sub b
+	ld [hld], a
+	ld a, [wExpAmountGained]
+	ld b, a
+	ld a, [hl]
+	sbc b
+	ld [hld], a
+	ld a, [hl]
+	sbc 0
+	ld [hl], a ; undo the exp that was just added; hl = MSB of exp
+	xor a
+	ld [wExpAmountGained], a
+	ld [wExpAmountGained + 1], a
+	pop de
+	jr .next2
+.belowLevelCap
+	push hl
 	callfar CalcExperience ; get max exp
 ; compare max exp with current exp
 	ldh a, [hExperience]
@@ -146,11 +185,16 @@ GainExperience:
 	ld a, [wWhichPokemon]
 	ld hl, wPartyMonNicks
 	call GetPartyMonName
-	ld hl, GainedText
+	ld a, [wBoostExpByExpAll] ; get using ExpAll flag
+	and a ; check the flag
+	jr nz, .skipExpText ; if there's EXP. all, skip showing any text
+	ld hl, GainedText ;there's no EXP. all, load the text to show
 	call PrintText
+.skipExpText
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+	call AnimateEXPBar
 	pop hl
 	ld bc, MON_LEVEL - MON_EXP
 	add hl, bc
@@ -158,8 +202,11 @@ GainExperience:
 	farcall CalcLevelFromExperience
 	pop hl
 	ld a, [hl] ; current level
+;;;;;;;;;; PureRGBnote: FIXED: fixing skip move-learn glitch: need to store the current level in wram
+	ld [wTempLevelStore], a
 	cp d
 	jp z, .nextMon ; if level didn't change, go to next mon
+;;;;;;;;;;
 	ld a, [wCurEnemyLevel]
 	push af
 	push hl
@@ -253,7 +300,23 @@ GainExperience:
 	ld [wMonDataLocation], a
 	ld a, [wCurSpecies]
 	ld [wPokedexNum], a
+;;;;;;;;;;;;;;;;;;;;
+;shinpokerednote: FIXED: fixing skip move-learn glitch: here is where moves are learned from level-up
+	ld a, [wCurEnemyLevel]	; load the level to advance to into a. this starts out as the final level.
+	ld c, a	; load the final level to grow to over to c
+	ld a, [wTempLevelStore]	; load the current level into a
+	ld b, a	; load the current level over to b
+.inc_level	; marker for looping back
+	inc b	;increment 	the current level
+	ld a, b	;put the current level in a
+	ld [wCurEnemyLevel], a	;and reset the level to advance to as merely 1 higher
+	push bc	;save b & c on the stack as they hold the current a true final level
 	predef LearnMoveFromLevelUp
+	pop bc	;get the current and final level values back from the stack
+	ld a, b	;load the current level into a
+	cp c	;compare it with the final level
+	jr nz, .inc_level	;loop back again if final level has not been reached
+;;;;;;;;;;;;;;;;;;;;
 	ld hl, wCanEvolveFlags
 	ld a, [wWhichPokemon]
 	ld c, a
@@ -370,3 +433,122 @@ GrewLevelText:
 	text_far _GrewLevelText
 	sound_level_up
 	text_end
+
+AnimateEXPBarAgain:
+	call IsCurrentMonBattleMon
+	ret nz
+	xor a
+	ld [wEXPBarPixelLength], a
+	coord hl, 17, 11
+	ld a, $c0
+	ld c, $08
+.loop
+	ld [hld], a
+	dec c
+	jr nz, .loop
+AnimateEXPBar:
+	call IsCurrentMonBattleMon
+	ret nz
+	ld a, SFX_HEAL_HP
+	call PlaySoundWaitForCurrent
+	ld hl, CalcEXPBarPixelLength
+	ld b, BANK(CalcEXPBarPixelLength)
+	call Bankswitch
+	ld hl, wEXPBarPixelLength
+	ld a, [hl]
+	ld b, a
+	ld a, [hQuotient + 3]
+	ld [hl], a
+	sub b
+	jr z, .done
+	ld b, a
+	ld c, $08
+	coord hl, 17, 11
+.loop1
+	ld a, [hl]
+	cp $c8
+	jr nz, .loop2
+	dec hl
+	dec c
+	jr z, .done
+	jr .loop1
+.loop2
+	inc a
+	ld [hl], a
+	call DelayFrame
+	dec b
+	jr z, .done
+	jr .loop1
+.done
+	ld bc, $08
+	coord hl, 10, 11
+	ld de, wTileMapBackup + 10 + 11 * 20
+	call CopyData
+	ld c, $20
+	jp DelayFrames
+
+KeepEXPBarFull:
+	call IsCurrentMonBattleMon
+	ret nz
+	ld a, [wEXPBarKeepFullFlag]
+	set 0, a
+	ld [wEXPBarKeepFullFlag], a
+	ret
+
+IsCurrentMonBattleMon:
+	ld a, [wPlayerMonNumber]
+	ld b, a
+	ld a, [wWhichPokemon]
+	cp b
+	ret
+
+; function to count the set bits in wObtainedBadges
+; OUTPUT:
+; a = set bits in wObtainedBadges
+GetBadgesObtained::
+	push hl
+	push bc
+	push de
+	ld hl, wObtainedBadges
+	ld b, $1
+	call CountSetBits
+	pop de
+	pop bc
+	pop hl
+	ld a, [wNumSetBits]
+	ret
+
+; Returns in e the highest level a Pokémon can reach right now: MAX_LEVEL, or
+; on Hard mode the cap for the number of badges until the Hall of Fame.
+; Clobbers a; preserves bc, de (apart from e), hl.
+; Use farcall from other banks; farcall clobbers a, b, c and hl, so read e afterwards.
+GetHardLevelCap::
+	ld e, MAX_LEVEL
+	test_hard_rules
+	ret z ; no level caps if not on hard mode
+	ld a, [wGameStage] ; Check if player has beat the game
+	and a
+	ret nz
+	push hl
+	push bc
+	call GetBadgesObtained ; a = number of badges, preserves bc, de, hl
+	ld c, a
+	ld b, 0
+	ld hl, HardLevelCaps
+	add hl, bc
+	ld e, [hl]
+	pop bc
+	pop hl
+	ret
+
+HardLevelCaps: ; indexed by number of badges
+	db 12 ; Onix's level
+	db 21 ; Starmie's level
+	db 24 ; a bit below Raichu's level
+	db 35 ; Vileplume's level
+	db 43 ; Venomoth's level
+	db 50 ; Alakazam's level
+	db 53 ; Magmar's level
+	db 55 ; Rhydon's level
+	db 65 ; Jolteon/Flareon/Vaporeon's level
+ASSERT @ - HardLevelCaps == NUM_BADGES + 1

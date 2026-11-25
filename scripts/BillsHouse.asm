@@ -122,6 +122,7 @@ BillsHouse_TextPointers:
 	dw_const BillsHouseBillSSTicketText,              TEXT_BILLSHOUSE_BILL_SS_TICKET
 	dw_const BillsHouseBillCheckOutMyRarePokemonText, TEXT_BILLSHOUSE_BILL_CHECK_OUT_MY_RARE_POKEMON
 	dw_const BillsHouseActivatePCScript,              TEXT_BILLSHOUSE_ACTIVATE_PC
+	dw_const BillsHouseMachineText,                   TEXT_BILLSHOUSE_MACHINE
 
 BillsHouseActivatePCScript:
 	script_bills_pc
@@ -213,4 +214,8 @@ BillsHouseBillCheckOutMyRarePokemonText:
 
 .Text:
 	text_far _BillsHouseBillCheckOutMyRarePokemonText
+	text_end
+
+BillsHouseMachineText:
+	text_far _BillsHouseMachineText
 	text_end

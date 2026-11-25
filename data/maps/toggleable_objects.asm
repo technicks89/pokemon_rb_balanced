@@ -82,7 +82,7 @@ ToggleableObjectStates:
 	toggle_object_state ROUTE2_HP_UP,      ON
 
 	toggleable_objects_for ROUTE_4
-	toggle_object_state ROUTE4_TM_WHIRLWIND, ON
+	toggle_object_state ROUTE4_TM_RAZOR_WIND, ON
 
 	toggleable_objects_for ROUTE_9
 	toggle_object_state ROUTE9_TM_TELEPORT, ON
@@ -194,7 +194,6 @@ ToggleableObjectStates:
 	toggle_object_state POWERPLANT_VOLTORB6,   ON
 	toggle_object_state POWERPLANT_ZAPDOS,     ON
 	toggle_object_state POWERPLANT_CARBOS,     ON
-	toggle_object_state POWERPLANT_HP_UP,      ON
 	toggle_object_state POWERPLANT_RARE_CANDY, ON
 	toggle_object_state POWERPLANT_TM_THUNDER, ON
 	toggle_object_state POWERPLANT_TM_REFLECT, ON
@@ -268,7 +267,7 @@ ToggleableObjectStates:
 	toggleable_objects_for ROCKET_HIDEOUT_B4F
 	toggle_object_state ROCKETHIDEOUTB4F_GIOVANNI,      ON
 	toggle_object_state ROCKETHIDEOUTB4F_HP_UP,         ON
-	toggle_object_state ROCKETHIDEOUTB4F_TM_RAZOR_WIND, ON
+	toggle_object_state ROCKETHIDEOUTB4F_TM_FLAMETHROWER, ON
 	toggle_object_state ROCKETHIDEOUTB4F_IRON,          ON
 	toggle_object_state ROCKETHIDEOUTB4F_SILPH_SCOPE,   OFF
 	toggle_object_state ROCKETHIDEOUTB4F_LIFT_KEY,      OFF
@@ -347,6 +346,7 @@ ToggleableObjectStates:
 
 	toggleable_objects_for POKEMON_MANSION_2F
 	toggle_object_state POKEMONMANSION2F_CALCIUM, ON
+	toggle_object_state POKEMONMANSION2F_OAK,     OFF
 
 	toggleable_objects_for POKEMON_MANSION_3F
 	toggle_object_state POKEMONMANSION3F_MAX_POTION, ON
@@ -358,6 +358,7 @@ ToggleableObjectStates:
 	toggle_object_state POKEMONMANSIONB1F_TM_BLIZZARD,  ON
 	toggle_object_state POKEMONMANSIONB1F_TM_SOLARBEAM, ON
 	toggle_object_state POKEMONMANSIONB1F_SECRET_KEY,   ON
+	toggle_object_state POKEMONMANSIONB1F_MEW,          OFF
 
 	toggleable_objects_for SAFARI_ZONE_EAST
 	toggle_object_state SAFARIZONEEAST_FULL_RESTORE, ON
@@ -385,8 +386,10 @@ ToggleableObjectStates:
 
 	toggleable_objects_for CERULEAN_CAVE_B1F
 	toggle_object_state CERULEANCAVEB1F_MEWTWO,     ON
-	toggle_object_state CERULEANCAVEB1F_ULTRA_BALL, ON
-	toggle_object_state CERULEANCAVEB1F_MAX_REVIVE, ON
+	toggle_object_state CERULEANCAVEB1F_ULTRA_BALL1, ON
+	toggle_object_state CERULEANCAVEB1F_ULTRA_BALL2, ON
+	toggle_object_state CERULEANCAVEB1F_MAX_REVIVE,  ON
+	toggle_object_state CERULEANCAVEB1F_MAX_ELIXER,  ON
 
 	toggleable_objects_for VICTORY_ROAD_1F
 	toggle_object_state VICTORYROAD1F_TM_SKY_ATTACK, ON
@@ -417,6 +420,31 @@ ToggleableObjectStates:
 	toggle_object_state SEAFOAMISLANDSB4F_BOULDER1, OFF
 	toggle_object_state SEAFOAMISLANDSB4F_BOULDER2, OFF
 	toggle_object_state SEAFOAMISLANDSB4F_ARTICUNO, ON
+
+	toggleable_objects_for ROUTE_1
+	toggle_object_state ROUTE1_OAK, OFF ; post-game Prof. Oak battle
+
+	toggleable_objects_for REDS_HOUSE_1F
+	toggle_object_state REDSHOUSE1F_MR_MIME, OFF
+
+	toggleable_objects_for INDIGO_PLATEAU_LOBBY
+	toggle_object_state INDIGOPLATEAULOBBY_POST_GAME_CLERK, OFF
+
+	toggleable_objects_for LORELEIS_ROOM
+	toggle_object_state LORELEISROOM_LORELEI,         ON
+	toggle_object_state LORELEISROOM_LORELEI_REMATCH, OFF
+
+	toggleable_objects_for BRUNOS_ROOM
+	toggle_object_state BRUNOSROOM_BRUNO,         ON
+	toggle_object_state BRUNOSROOM_BRUNO_REMATCH, OFF
+
+	toggleable_objects_for AGATHAS_ROOM
+	toggle_object_state AGATHASROOM_AGATHA,         ON
+	toggle_object_state AGATHASROOM_AGATHA_REMATCH, OFF
+
+	toggleable_objects_for LANCES_ROOM
+	toggle_object_state LANCESROOM_LANCE,         ON
+	toggle_object_state LANCESROOM_LANCE_REMATCH, OFF
 
 	assert_table_length NUM_TOGGLEABLE_OBJECTS
 

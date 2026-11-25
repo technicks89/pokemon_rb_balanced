@@ -79,9 +79,9 @@ SeafoamIslandsB3FDefaultScript:
 	ret
 
 RLEList_ForcedSurfingStrongCurrentNearSteps:
-	db PAD_DOWN, 6
-	db PAD_RIGHT, 5
-	db PAD_DOWN, 3
+	db PAD_DOWN | PAD_B, 6
+	db PAD_RIGHT | PAD_B, 5
+	db PAD_DOWN | PAD_B, 3
 	db -1 ; end
 
 SeafoamIslandsB3FObjectMoving1Script:
