@@ -145,7 +145,7 @@ git clone https://github.com/pret/pokered
 cd pokered
 ```
 
-To build **pokered.gbc**, **pokeblue.gbc** and **pokegreen.gbc** (Red, Blue and Green Balanced):
+To build **Pokemon_Red_Balanced.gbc**, **Pokemon_Blue_Balanced.gbc** and **Pokemon_Green_Balanced.gbc** (Red, Blue and Green Balanced):
 
 ```bash
 make red blue green

@@ -12,9 +12,9 @@ It builds:
 
 | Make target | ROM | Notes |
 |---|---|---|
-| `make red` | `pokered.gbc` | Red Balanced |
-| `make blue` | `pokeblue.gbc` | Blue Balanced |
-| `make green` | `pokegreen.gbc` | Green Balanced |
+| `make red` | `Pokemon_Red_Balanced.gbc` | Red Balanced |
+| `make blue` | `Pokemon_Blue_Balanced.gbc` | Blue Balanced |
+| `make green` | `Pokemon_Green_Balanced.gbc` | Green Balanced |
 
 Build with **RGBDS 1.0.4** (see [**INSTALL.md**](INSTALL.md)). The original SHA-1s in `roms.sha1` no longer match:
 these are modified games.

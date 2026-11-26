@@ -1,7 +1,7 @@
 roms := \
-	pokered.gbc \
-	pokeblue.gbc \
-	pokegreen.gbc \
+	Pokemon_Red_Balanced.gbc \
+	Pokemon_Blue_Balanced.gbc \
+	Pokemon_Green_Balanced.gbc \
 	pokeblue_debug.gbc
 patches := \
 	pokered.patch \
@@ -26,6 +26,11 @@ pokeblue_debug_obj := $(rom_obj:.o=_blue_debug.o)
 pokered_vc_obj     := $(rom_obj:.o=_red_vc.o)
 pokeblue_vc_obj    := $(rom_obj:.o=_blue_vc.o)
 pokegreen_vc_obj   := $(rom_obj:.o=_green_vc.o)
+
+# Release ROM names (the %.gbc link rule looks up objects via $(<name>_obj))
+Pokemon_Red_Balanced_obj   := $(pokered_obj)
+Pokemon_Blue_Balanced_obj  := $(pokeblue_obj)
+Pokemon_Green_Balanced_obj := $(pokegreen_obj)
 
 
 ### Build tools
@@ -69,9 +74,9 @@ RGBGFXFLAGS  ?= -Weverything
 	tools
 
 all: $(roms)
-red:        pokered.gbc
-blue:       pokeblue.gbc
-green:      pokegreen.gbc
+red:        Pokemon_Red_Balanced.gbc
+blue:       Pokemon_Blue_Balanced.gbc
+green:      Pokemon_Green_Balanced.gbc
 blue_debug: pokeblue_debug.gbc
 red_vc:     pokered.patch
 blue_vc:    pokeblue.patch
@@ -125,8 +130,14 @@ $(pokeblue_vc_obj):    RGBASMFLAGS += -D _BLUE -D _BLUE_VC
 # Green shares Red's code paths, so it uses Red's VC hooks and patch template
 $(pokegreen_vc_obj):   RGBASMFLAGS += -D _GREEN -D _RED_VC
 
-%.patch: %_vc.gbc %.gbc vc/%.patch.template
-	tools/make_patch $*_vc.sym $^ $@
+# $1 = VC base name (pokered), $2 = release ROM name (Pokemon_Red_Balanced)
+define PATCH
+$1.patch: $1_vc.gbc $2.gbc vc/$1.patch.template
+	tools/make_patch $1_vc.sym $$^ $$@
+endef
+$(eval $(call PATCH,pokered,Pokemon_Red_Balanced))
+$(eval $(call PATCH,pokeblue,Pokemon_Blue_Balanced))
+$(eval $(call PATCH,pokegreen,Pokemon_Green_Balanced))
 
 rgbdscheck.o: rgbdscheck.asm
 	$(RGBASM) -o $@ $<
@@ -159,19 +170,19 @@ endif
 
 
 RGBLINKFLAGS += -d
-pokered.gbc:        RGBLINKFLAGS += -p 0x00
-pokeblue.gbc:       RGBLINKFLAGS += -p 0x00
-pokegreen.gbc:      RGBLINKFLAGS += -p 0x00
+Pokemon_Red_Balanced.gbc: RGBLINKFLAGS += -p 0x00
+Pokemon_Blue_Balanced.gbc: RGBLINKFLAGS += -p 0x00
+Pokemon_Green_Balanced.gbc: RGBLINKFLAGS += -p 0x00
 pokeblue_debug.gbc: RGBLINKFLAGS += -p 0xff
 pokered_vc.gbc:     RGBLINKFLAGS += -p 0x00
 pokeblue_vc.gbc:    RGBLINKFLAGS += -p 0x00
 pokegreen_vc.gbc:   RGBLINKFLAGS += -p 0x00
 
 RGBFIXFLAGS += -jsv -n 0 -k 01 -l 0x33 -m MBC3+RAM+BATTERY -r 03
-pokered.gbc:        RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
-pokeblue.gbc:       RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
+Pokemon_Red_Balanced.gbc: RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
+Pokemon_Blue_Balanced.gbc: RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
 # "POKEMON GREEN" is in the CGB boot ROM palette table, so it gets the green palette
-pokegreen.gbc:      RGBFIXFLAGS += -p 0x00 -t "POKEMON GREEN"
+Pokemon_Green_Balanced.gbc: RGBFIXFLAGS += -p 0x00 -t "POKEMON GREEN"
 pokeblue_debug.gbc: RGBFIXFLAGS += -p 0xff -t "POKEMON BLUE"
 pokered_vc.gbc:     RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
 pokeblue_vc.gbc:    RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
