@@ -21,6 +21,11 @@
 # precompiled python
 *.pyc
 *$py.class
+__pycache__/
+
+# CI test output and tool caches
+smoke_test_failures/
+.ruff_cache/
 
 # save game files
 *.sgm

@@ -58,3 +58,5 @@ ENDC
 IF DEF(_BLUE_VC)
 INCLUDE "vc/pokeblue.constants.asm"
 ENDC
+
+INCLUDE "constants/ci_exports.asm"

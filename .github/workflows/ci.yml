@@ -1,0 +1,462 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  # The save-layout-change and expect-identical-rom labels are read from the
+  # API when the comparison jobs run, so after changing a label, use
+  # "Re-run jobs" on the PR (label events don't trigger a run).
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels the checks still running for the previous one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Each job is its own check on the PR. The ROMs are passed between jobs through
+# the Actions cache instead of being uploaded as artifacts. A PR runs its own
+# copy of this file, so the real safeguards are maintainer approval of
+# outside contributors' runs and reviewing changes to .github/ (see docs/ci.md).
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-rgbds
+
+      - name: Build ROMs and the Virtual Console patches
+        run: |
+          set -o pipefail
+          make -j"$(nproc)" all red_vc blue_vc green_vc 2>&1 | tee build.log
+
+      - name: Record changes to tracked files
+        run: git diff > tracked-changes.diff
+
+      - name: Save build for the other jobs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+
+      - name: Summary
+        run: |
+          {
+            echo '### ROM checksums'
+            echo '```'
+            sha1sum Pokemon_Red_Balanced.gbc Pokemon_Blue_Balanced.gbc Pokemon_Green_Balanced.gbc pokeblue_debug.gbc
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  warnings:
+    name: Warnings
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - name: Check for new warnings
+        run: python3 .github/scripts/check_warnings.py build.log
+
+  tracked-files:
+    name: Tracked files
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      # The build must not modify tracked files (e.g. regenerate sources)
+      - name: Check that the build left tracked files unchanged
+        run: |
+          if [ -s tracked-changes.diff ]; then
+            echo "The build modified tracked files:"
+            cat tracked-changes.diff
+            exit 1
+          fi
+          echo "No tracked files changed."
+
+  smoke-test:
+    name: Smoke test (${{ matrix.version }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [ Red, Blue, Green ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/requirements.txt
+
+      - name: Install PyBoy
+        run: pip install --require-hashes -r .github/requirements.txt
+
+      # Plays the start of the game in each mode; see the script for details.
+      # The debug ROM is a Blue build, so its check runs in the Blue job.
+      - name: Smoke test
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -o pipefail
+          debug=()
+          if [ "$VERSION" = Blue ]; then debug=(pokeblue_debug); fi
+          python .github/scripts/smoke_test.py "Pokemon_${VERSION}_Balanced" "${debug[@]}" | tee smoke.log
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-test-failures-${{ matrix.version }}
+          path: smoke_test_failures/
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: always()
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          {
+            echo "### Smoke test ($VERSION)"
+            echo '```'
+            cat smoke.log 2>/dev/null || echo 'did not run'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  scenario-tests:
+    name: Scenario tests (${{ matrix.version }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [ Red, Blue, Green ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/requirements.txt
+
+      - name: Install PyBoy
+        run: pip install --require-hashes -r .github/requirements.txt
+
+      # The rival's comments and teams, saving, and the VC ROM; see the script
+      - name: Scenario tests
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -o pipefail
+          vc="poke${VERSION,,}_vc"
+          python .github/scripts/scenario_tests.py "Pokemon_${VERSION}_Balanced" "$vc" | tee scenarios.log
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scenario-test-failures-${{ matrix.version }}
+          path: smoke_test_failures/
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: always()
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          {
+            echo "### Scenario tests ($VERSION)"
+            echo '```'
+            cat scenarios.log 2>/dev/null || echo 'did not run'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build-base:
+    name: Build base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-rgbds
+
+      # The PR's base, or the previous master commit for pushes. A failed base
+      # build doesn't fail this job; the comparison jobs then report "skipped".
+      - name: Build the base commit
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mkdir base-out
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "none" > base-out/status
+            echo "No base commit to compare with." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          base="$RUNNER_TEMP/base"
+          if make -C "$base" -j"$(nproc)" red blue green blue_debug; then
+            # Base commits from before ad6f1827 build pokered.gbc etc.
+            # Remove this loop once no open PR's base predates it.
+            for v in red:Red blue:Blue green:Green; do
+              for ext in gbc sym map; do
+                old="$base/poke${v%%:*}.$ext"
+                if [ -e "$old" ]; then mv "$old" "$base/Pokemon_${v##*:}_Balanced.$ext"; fi
+              done
+            done
+            cp "$base"/Pokemon_*_Balanced.{gbc,sym,map} "$base"/pokeblue_debug.{gbc,sym,map} base-out/
+            echo "$BASE_SHA" > base-out/status
+            echo "Base: $BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "failed" > base-out/status
+            echo "The base commit $BASE_SHA doesn't build." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save base build for the comparison jobs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-base-${{ github.run_id }}
+          path: base-out
+
+  rom-changes:
+    name: ROM changes
+    needs: [ build, build-base ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-base-${{ github.run_id }}
+          path: base-out
+          fail-on-cache-miss: true
+
+      # Informational, unless the PR has the expect-identical-rom label
+      - name: Compare ROMs with the base build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          if [ -n "$PR_NUMBER" ] && gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq '.[].name' \
+              | grep -qx expect-identical-rom; then
+            export EXPECT_IDENTICAL_ROM=1
+          fi
+          python3 .github/scripts/compare_builds.py roms base-out . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  save-layout:
+    name: Save layout
+    needs: [ build, build-base ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-base-${{ github.run_id }}
+          path: base-out
+          fail-on-cache-miss: true
+
+      - name: Compare the save layout with the base build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          # the label only counts if someone with push access added it
+          if [ -n "$PR_NUMBER" ]; then
+            if python3 .github/scripts/label_check.py save-layout-change > label-check.txt; then
+              export ALLOW_SAVE_LAYOUT_CHANGE=1
+            fi
+            grep -v 'is not on this PR' label-check.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+          python3 .github/scripts/compare_builds.py save base-out . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  bank-space:
+    name: Bank space
+    needs: [ build, build-base ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-head-${{ github.run_id }}
+          path: |
+            *.gbc
+            *.sym
+            *.map
+            *.patch
+            build.log
+            tracked-changes.diff
+          fail-on-cache-miss: true
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: build-base-${{ github.run_id }}
+          path: base-out
+          fail-on-cache-miss: true
+
+      # Informational only
+      - name: Compare free ROM space with the base build
+        run: |
+          set -o pipefail
+          python3 .github/scripts/compare_builds.py banks base-out . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  lint-workflows:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        run: |
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$tarball"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" actionlint
+
+      # Also runs shellcheck on the run: scripts (shellcheck is on the runner)
+      - name: Lint workflows
+        run: '"$RUNNER_TEMP/actionlint" -color'
+
+  lint-python:
+    name: Lint Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/requirements.txt
+
+      - name: Install ruff
+        run: pip install --require-hashes -r .github/requirements.txt
+
+      - name: Lint the CI scripts
+        run: ruff check --config .github/ruff.toml .github/scripts
+
+      - name: Unit tests for the CI scripts and data tables
+        run: python -m unittest discover -s .github/scripts -p 'test_*.py'

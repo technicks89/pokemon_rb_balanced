@@ -30,6 +30,8 @@ OaksLab_ScriptPointers:
 	dw_const OaksLabOakGivesPokedexScript,           SCRIPT_OAKSLAB_OAK_GIVES_POKEDEX
 	dw_const OaksLabRivalLeavesWithPokedexScript,    SCRIPT_OAKSLAB_RIVAL_LEAVES_WITH_POKEDEX
 	dw_const OaksLabNoopScript,                      SCRIPT_OAKSLAB_NOOP
+	; read by the CI smoke test (.github/scripts/smoke_test.py)
+	EXPORT SCRIPT_OAKSLAB_RIVAL_CHALLENGES_PLAYER, SCRIPT_OAKSLAB_NOOP
 
 OaksLabDefaultScript:
 	CheckEvent EVENT_OAK_APPEARED_IN_PALLET

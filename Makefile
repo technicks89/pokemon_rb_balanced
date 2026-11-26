@@ -71,7 +71,8 @@ RGBGFXFLAGS  ?= -Weverything
 	clean \
 	tidy \
 	compare \
-	tools
+	tools \
+	test
 
 all: $(roms)
 red:        Pokemon_Red_Balanced.gbc
@@ -113,6 +114,19 @@ compare: $(roms) $(patches)
 
 tools:
 	$(MAKE) -C tools/
+
+# Runs the CI tests locally (needs: pip install -r .github/requirements.txt).
+# See docs/ci.md for the comparison checks, which need a build of the base commit.
+PYTHON ?= python3
+test: $(roms) $(patches)
+	$(PYTHON) -m unittest discover -s .github/scripts -p 'test_*.py'
+	$(PYTHON) .github/scripts/smoke_test.py Pokemon_Red_Balanced
+	$(PYTHON) .github/scripts/smoke_test.py Pokemon_Blue_Balanced pokeblue_debug
+	$(PYTHON) .github/scripts/smoke_test.py Pokemon_Green_Balanced
+	$(PYTHON) .github/scripts/scenario_tests.py Pokemon_Red_Balanced pokered_vc
+	$(PYTHON) .github/scripts/scenario_tests.py Pokemon_Blue_Balanced pokeblue_vc
+	$(PYTHON) .github/scripts/scenario_tests.py Pokemon_Green_Balanced pokegreen_vc
+	ruff check --config .github/ruff.toml .github/scripts
 
 
 RGBASMFLAGS += -Q8 -P includes.asm

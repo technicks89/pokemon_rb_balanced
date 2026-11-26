@@ -19,6 +19,9 @@ It builds:
 Build with **RGBDS 1.0.4** (see [**INSTALL.md**](INSTALL.md)). The original SHA-1s in `roms.sha1` no longer match:
 these are modified games.
 
+Every pull request and push runs the build, emulator tests on all three versions and data checks; see
+[docs/ci.md](docs/ci.md). Run them locally with `make test`.
+
 
 ## Versions
 
